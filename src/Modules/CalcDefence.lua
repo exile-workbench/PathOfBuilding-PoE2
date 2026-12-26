@@ -2535,6 +2535,10 @@ function calcs.buildDefenceEstimations(env, actor)
 	for _, damageType in ipairs(dmgTypeList) do
 		local baseTakenInc = modDB:Sum("INC", nil, "DamageTaken", damageType.."DamageTaken")
 		local baseTakenMore = modDB:More(nil, "DamageTaken", damageType.."DamageTaken") * toughnessTakenMult
+		if toughness ~= 0 then
+			-- The game rounds the product of Toughness and all more/less damage taken to a whole percent
+			baseTakenMore = round(baseTakenMore, 2)
+		end
 		if isElemental[damageType] then
 			baseTakenInc = baseTakenInc + modDB:Sum("INC", nil, "ElementalDamageTaken")
 			baseTakenMore = baseTakenMore * modDB:More(nil, "ElementalDamageTaken")

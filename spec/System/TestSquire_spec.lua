@@ -65,4 +65,11 @@ describe("Squire", function()
 		output = refresh({ whirlingAssaultHits = 3 }).minion.output
 		assert.are.near(3, output.HitSpeed / output.Speed, 0.001)
 	end)
+
+	it("rounds damage taken with Toughness to a whole percent", function()
+		-- 0.2 / 1.48 = 0.135
+		local env = summonSquire({ ["Gloves"] = newItem("Linen Wraps", "48% increased maximum Life") })
+		assert.are.equals(48, env.minion.output.Toughness)
+		assert.are.near(0.14, env.minion.output.ChaosTakenDotMult, 0.0001)
+	end)
 end)
