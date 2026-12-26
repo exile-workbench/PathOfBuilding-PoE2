@@ -2747,6 +2747,9 @@ return function(mod, flag, skill)
 	mod("Mana", "OVERRIDE", nil),
 	value = 0,
 },
+["stun_threshold_+%_final_from_ot"] = {
+	mod("StunThreshold", "MORE", nil),
+},
 ["minion_damage_+%"] = {
 	mod("MinionModifier", "LIST", { mod = mod("Damage", "INC", nil) }),
 },
