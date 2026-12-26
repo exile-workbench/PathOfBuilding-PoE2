@@ -37,6 +37,55 @@ local function FullLifeTooltip(modList, build)
 	return out
 end
 
+-- A boss with the numbers of the game's tables: "GameBoss" in the campaign or a map, "GamePinnacle"
+local function applyGameBoss(val, modList, enemyModList, build)
+	local isPinnacle = val == "GamePinnacle"
+	local controls = build.configTab.varControls
+	local effective = { type = "Condition", var = "Effective" }
+	enemyModList:NewMod("Condition:Unique", "FLAG", true, "Config", effective)
+	enemyModList:NewMod("Condition:RareOrUnique", "FLAG", true, "Config", effective)
+	if isPinnacle then
+		enemyModList:NewMod("Condition:PinnacleBoss", "FLAG", true, "Config", effective)
+	end
+	enemyModList:NewMod("CurseEffectOnSelf", "MORE", -50, "Unique", effective) -- MonsterUnique13
+	enemyModList:NewMod("ExposureEffectOnSelf", "MORE", -50, "Unique", effective) -- MonsterUnique14
+	enemyModList:NewMod("KnockbackDistanceOnSelf", "MORE", -75, "Unique", effective) -- MonsterUnique12
+	enemyModList:NewMod("SlowEffectOnSelf", "MORE", -50, "Unique", effective) -- MonsterUnique11
+	enemyModList:NewMod("MinimumMovementSpeed", "BASE", 20, "Unique", effective) -- MonsterUnique9
+	enemyModList:NewMod("PoiseThreshold", "MORE", 500, "Unique", effective) -- MonsterUnique2
+	enemyModList:NewMod("PoiseThreshold", "MORE", isPinnacle and 1600 or 213, isPinnacle and "Xesht" or "Map Boss", effective)
+	modList:NewMod("WarcryPower", "BASE", 20, "Boss")
+	modList:NewMod("Multiplier:EnemyPower", "BASE", 20, "Boss")
+	modList:NewMod("GameBossActive", "FLAG", true, "Config")
+
+	for _, element in ipairs({ "Lightning", "Cold", "Fire" }) do
+		controls["enemy"..element.."Resist"]:SetPlaceholder(isPinnacle and 30 or 0, true)
+		controls["enemy"..element.."Pen"]:SetPlaceholder("", true)
+	end
+	controls.enemyChaosResist:SetPlaceholder(0, true)
+	controls.enemyPhysicalOverwhelm:SetPlaceholder("", true)
+
+	controls.enemyLevel:SetPlaceholder(isPinnacle and 82 or build.characterLevel, true)
+	build.configTab:UpdateLevel()
+	local level = m_max(build.configTab.enemyLevel or 82, isPinnacle and 82 or 1)
+
+	local hitType = build.configTab.input.enemyHitType or "Physical"
+	local more = {
+		Physical = 0,
+		Lightning = data.monsterMoreElementalDamageTable[level],
+		Cold = data.monsterMoreElementalDamageTable[level],
+		Fire = data.monsterMoreElementalDamageTable[level],
+		Chaos = data.monsterMoreChaosDamageTable[level],
+	}
+	for damageType, percent in pairs(more) do
+		local damage = data.monsterDamageTable[level] * data.misc.uniqueMonsterDamageMult * (1 + percent / 100)
+		controls["enemy"..damageType.."Damage"]:SetPlaceholder(damageType == hitType and round(damage) or 0, true)
+	end
+
+	controls.enemyArmour:SetPlaceholder(round(data.monsterArmourTable[level] * (isPinnacle and data.bossStats.PinnacleArmourMean / 100 or 1)), true)
+	controls.enemyEvasion:SetPlaceholder(round(data.monsterEvasionTable[level] * (isPinnacle and data.bossStats.PinnacleEvasionMean / 100 or 1)), true)
+end
+
 local configSettings = {
 	-- Section: General options
 	{ section = "General", col = 1 },
@@ -2010,12 +2059,14 @@ Huge sets the radius to 11.
 	{ var = "conditionEnemyRareOrUnique", type = "check", label = "Is the enemy Rare?", ifFlag = {"CanCull","CritCanCull"}, tooltip = "The enemy will automatically be considered to be Unique if they are a Boss.\nUsed to set base Culling Strike Threshold.", apply = function(val, modList, enemyModList)
 		enemyModList:NewMod("Condition:RareOrUnique", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
 	end },
-	{ var = "enemyIsBoss", type = "list", label = "Is the enemy a Boss?", defaultIndex = 3, tooltip = data.enemyIsBossTooltip, list = {{val="None",label="No"},{val="Boss",label="Standard Boss"},{val="Pinnacle",label="Guardian/Pinnacle Boss"},{val="Uber",label="Uber Pinnacle Boss"}}, apply = function(val, modList, enemyModList, build)
+	{ var = "enemyIsBoss", type = "list", label = "Is the enemy a Boss?", defaultIndex = 3, tooltip = data.enemyIsBossTooltip, list = {{val="None",label="No"},{val="Boss",label="Standard Boss"},{val="Pinnacle",label="Guardian/Pinnacle Boss"},{val="Uber",label="Uber Pinnacle Boss"},{val="GameBoss",label="Campaign or Map Boss, the game's numbers"},{val="GamePinnacle",label="Pinnacle Boss, the game's numbers"}}, apply = function(val, modList, enemyModList, build)
 		-- These defaults are here so that the placeholders get reset correctly
 		build.configTab.varControls['enemySpeed']:SetPlaceholder(700, true)
 		build.configTab.varControls['enemyCritChance']:SetPlaceholder(5, true)
 		build.configTab.varControls['enemyCritDamage']:SetPlaceholder(data.monsterConstants["base_critical_hit_damage_bonus"], true)
-		if val == "None" then
+		if val == "GameBoss" or val == "GamePinnacle" then
+			applyGameBoss(val, modList, enemyModList, build)
+		elseif val == "None" then
 			local defaultResist = ""
 			build.configTab.varControls['enemyLightningResist']:SetPlaceholder(defaultResist, true)
 			build.configTab.varControls['enemyColdResist']:SetPlaceholder(defaultResist, true)
@@ -2297,6 +2348,7 @@ Huge sets the radius to 11.
 			build.configTab.varControls['enemyDamageType'].enabled = true
 		end
 	end },
+	{ var = "enemyHitType", type = "list", label = "Enemy hits with:", ifFlag = "GameBossActive", hideIfInvalid = true, tooltip = "A boss with the game's numbers hits with one type of damage at a time.", list = {{val="Physical",label="Physical"},{val="Lightning",label="^xADAA47Lightning"},{val="Cold",label="^x3F6DB3Cold"},{val="Fire",label="^xB97123Fire"},{val="Chaos",label="^xD02090Chaos"}} },
 	{ var = "enemyDamageRollRange", type = "countAllowZero", label = "Enemy Skill Roll Range %:", ifFlag = "BossSkillActive", tooltip = "The percentage of the roll range the enemy hits for \n eg at 100% the enemy deals its maximum damage", defaultPlaceholderState = 70, hideIfInvalid = true },
 	{ var = "enemyDamageType", type = "list", label = "Enemy Damage Type:", tooltip = "Controls which types of damage the EHP calculation uses:\n\tAverage: uses the Average of all typed damage types (except Damage Over Time and Untyped)\n\nIf a specific damage type is selected, that will be the only type used.", list = {
 		{val="Average",label="Average"},

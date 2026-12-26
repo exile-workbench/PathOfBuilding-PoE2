@@ -489,4 +489,44 @@ describe("TestConfig", function()
 		end
 		assert.are.same({ [1] = 0, [16] = -10, [33] = -20, [45] = -30, [54] = -40, [60] = -50, [65] = -60 }, borders)
 	end)
+
+	describe("bosses with the game's numbers", function()
+		local function enemy(input)
+			for var, value in pairs(input) do
+				build.configTab.input[var] = value
+			end
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			local found = { }
+			for _, damageType in ipairs({ "Physical", "Lightning", "Cold", "Fire", "Chaos" }) do
+				found[damageType] = build.configTab.placeholder["enemy" .. damageType .. "Damage"]
+			end
+			return found, build.configTab.placeholder
+		end
+
+		it("hits with one type of damage, 35% less of a unique monster and more of an element by level", function()
+			local damage, placeholder = enemy({ enemyIsBoss = "GameBoss", enemyLevel = 52 })
+			assert.are.same({ Physical = 90, Lightning = 0, Cold = 0, Fire = 0, Chaos = 0 }, damage)
+			assert.are.equals(0, placeholder.enemyFireResist)
+			assert.is_true(build.configTab.varControls.enemyHitType.shown())
+			assert.are.same({ Physical = 0, Lightning = 0, Cold = 0, Fire = 106, Chaos = 0 }, (enemy({ enemyHitType = "Fire" })))
+			assert.are.same({ Physical = 0, Lightning = 0, Cold = 0, Fire = 0, Chaos = 90 }, (enemy({ enemyHitType = "Chaos" })))
+			assert.is_true(build.calcsTab.mainEnv.enemyDB:Flag(nil, "Condition:Unique"))
+		end)
+
+		it("has a pinnacle boss of level 82 at least, with four times the elemental damage", function()
+			local damage, placeholder = enemy({ enemyIsBoss = "GamePinnacle", enemyHitType = "Cold" })
+			assert.are.same({ Physical = 0, Lightning = 0, Cold = 920, Fire = 0, Chaos = 0 }, damage)
+			assert.are.equals(82, placeholder.enemyLevel)
+			assert.are.equals(30, placeholder.enemyColdResist)
+		end)
+
+		it("leaves the old bosses as they were", function()
+			local damage = enemy({ enemyIsBoss = "Pinnacle", enemyLevel = 82, enemyHitType = "Cold" })
+			assert.is_false(build.configTab.varControls.enemyHitType.shown() and true or false)
+			assert.are.same({ Physical = 965, Lightning = 965, Cold = 965, Fire = 965, Chaos = 386 }, damage)
+			assert.are.equals(3, build.configTab.varControls.enemyIsBoss.selIndex)
+		end)
+	end)
 end)
