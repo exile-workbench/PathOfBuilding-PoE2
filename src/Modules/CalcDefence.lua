@@ -1934,10 +1934,12 @@ function calcs.defence(env, actor)
 	end
 
 	-- Damage Reduction
-	output.DamageReductionMax = modDB:Max(nil, "DamageReductionMax") or data.misc.DamageReductionCap
+	-- Minions are monsters: their maximum comes from Metadata/Monsters/Monster.ot, as the enemy's does
+	local damageReductionCap = actor.minionData and data.misc.EnemyPhysicalDamageReductionCap or data.misc.DamageReductionCap
+	output.DamageReductionMax = modDB:Max(nil, "DamageReductionMax") or damageReductionCap
 	modDB:NewMod("ArmourAppliesToPhysicalDamageTaken", "BASE", 100)
 	for _, damageType in ipairs(dmgTypeList) do
-		output[damageType.."DamageReductionMax"] = m_min(modDB:Max(nil, damageType.."DamageReductionMax") or data.misc.DamageReductionCap, output.DamageReductionMax)
+		output[damageType.."DamageReductionMax"] = m_min(modDB:Max(nil, damageType.."DamageReductionMax") or damageReductionCap, output.DamageReductionMax)
 
 		local base = m_max(0, modDB:Sum("BASE", nil, damageType.."DamageReduction", isElemental[damageType] and "ElementalDamageReduction"))
 		local typeMax = m_min(base, output[damageType.."DamageReductionMax"])
