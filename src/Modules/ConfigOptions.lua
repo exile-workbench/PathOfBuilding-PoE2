@@ -40,7 +40,7 @@ end
 local configSettings = {
 	-- Section: General options
 	{ section = "General", col = 1 },
-	{ var = "resistancePenalty", type = "list", label = "Elemental Resistance penalty:", list = {{val=0,label="Act 1 (0%)"},{val=-10,label="Act 2 (-10%)"},{val=-20,label="Act 3 (-20%)"},{val=-30,label="Act 4 (-30%)"},{val=-40,label="Act 5 (-40%)"},{val=-50,label="Act 6 (-50%)"},{val=-60,label="Endgame (-60%)"}}, defaultIndex = 7 },
+	{ var = "resistancePenalty", type = "list", label = "Elemental Resistance penalty:", tooltip = "The penalty depends on the level of the area you are in, not on your own level.\nAn imported character gets an estimate.", list = {{val=0,label="Area level 1-15 (0%)"},{val=-10,label="Area level 16-32 (-10%)"},{val=-20,label="Area level 33-44 (-20%)"},{val=-30,label="Area level 45-53 (-30%)"},{val=-40,label="Area level 54-59 (-40%)"},{val=-50,label="Area level 60-64 (-50%)"},{val=-60,label="Area level 65+ (-60%)"}}, defaultIndex = 7 },
 	{ var = "detonateDeadCorpseLife", type = "count", label = "Enemy Corpse ^xE05030Life:", ifSkillData = "explodeCorpse", tooltip = "Sets the maximum ^xE05030life ^7of the target corpse for Detonate Dead and similar skills.\nFor reference, a level 70 monster has "..data.monsterLifeTable[70].." base ^xE05030life^7, and a level 80 monster has "..data.monsterLifeTable[80]..".", apply = function(val, modList, enemyModList)
 		modList:NewMod("SkillData", "LIST", { key = "corpseLife", value = val }, "Config")
 	end },

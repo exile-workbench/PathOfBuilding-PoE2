@@ -84,9 +84,9 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 		{ level = 1, questPoints = 0 },
 		{ level = 16, questPoints = 4 },
 		{ level = 33, questPoints = 8 },
-		{ level = 46, questPoints = 12 },
+		{ level = 45, questPoints = 12 },
 		{ level = 54, questPoints = 16 },
-		{ level = 61, questPoints = 20 },
+		{ level = 60, questPoints = 20 },
 		{ level = 65, questPoints = 24 },
 	}
 	self.maxActs = #self.acts

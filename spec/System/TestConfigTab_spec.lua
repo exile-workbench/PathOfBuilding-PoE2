@@ -479,4 +479,14 @@ describe("TestConfig", function()
 			end)
 		end)
 	end)
+
+	it("changes the Elemental Resistance penalty at the area levels of the game", function()
+		local list = build.configTab.varControls.resistancePenalty.list
+		local borders = { }
+		for i, act in ipairs(build.acts) do
+			borders[act.level] = list[i].val
+			assert.truthy(list[i].label:find("Area level " .. act.level, 1, true))
+		end
+		assert.are.same({ [1] = 0, [16] = -10, [33] = -20, [45] = -30, [54] = -40, [60] = -50, [65] = -60 }, borders)
+	end)
 end)
