@@ -831,7 +831,7 @@ minions["Squire"] = {
 		-- unarmed_base_maximum_attack_distance [unarmed_base_maximum_attack_distance = 8]
 		-- unarmed_base_critical_strike_chance [unarmed_base_critical_strike_chance = 500]
 		-- unarmed_off_hand_weapon_type [unarmed_off_hand_weapon_type = 31]
-		-- base_mana_does_not_exist [base_mana_does_not_exist = 1]
+		mod("Mana", "OVERRIDE", 0, 0, 0), -- base_mana_does_not_exist [base_mana_does_not_exist = 1]
 		mod("Cost", "MORE", -100, 0, 0), -- no_cost [no_cost = 1]
 		mod("LifeRegenPercent", "BASE", 20),
 	},

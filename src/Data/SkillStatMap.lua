@@ -2742,6 +2742,11 @@ return function(mod, flag, skill)
 	flag("Condition:BallistaSkill"),
 },
 -- Minion
+["base_mana_does_not_exist"] = {
+	-- Without Mana there is no Low Mana either (likely, not confirmed in-game)
+	mod("Mana", "OVERRIDE", nil),
+	value = 0,
+},
 ["minion_damage_+%"] = {
 	mod("MinionModifier", "LIST", { mod = mod("Damage", "INC", nil) }),
 },
