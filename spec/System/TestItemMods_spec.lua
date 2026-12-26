@@ -1188,4 +1188,20 @@ Has +1 to maximum Runic Ward per 2 player levels
 		-- A charm gives it for a time only
 		assert.is_nil((modLib.parseMod("Possessed by Spirit Of The Boar for 20 seconds on use")))
 	end)
+
+	it("adds up the chances to Intimidate and leaves it to the option whether the enemy is Intimidated", function()
+		build.configTab.input.customMods = "25% chance to Intimidate Enemies for 4 seconds on Hit\n25% chance to Intimidate Enemies for 4 seconds on Hit"
+		build.configTab:BuildModList()
+		build.buildFlag = true
+		runCallback("OnFrame")
+		local env = build.calcsTab.mainEnv
+		assert.are.equals(50, env.modDB:Sum("BASE", nil, "IntimidateChance"))
+		assert.are.equals(0, env.enemyDB:Sum("INC", nil, "DamageTaken"))
+
+		build.configTab.input.conditionEnemyIntimidated = true
+		build.configTab:BuildModList()
+		build.buildFlag = true
+		runCallback("OnFrame")
+		assert.are.equals(10, build.calcsTab.mainEnv.enemyDB:Sum("INC", nil, "DamageTaken"))
+	end)
 end)
