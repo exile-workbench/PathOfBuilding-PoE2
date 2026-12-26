@@ -589,6 +589,9 @@ local configSettings = {
 	{ var = "squireSkillsUsed", type = "count", label = "Different skills used in the past 8 seconds:", ifSkill = "Summon Squire", tooltip = "If not specified, your Squire is assumed to have used every different Skill socketed in Summon Squire.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:SquireSkillsUsed", "OVERRIDE", val, "Config")
 	end },
+	{ var = "squireNotDamagedRecently", type = "check", label = "Not damaged in the past 8 seconds:", ifSkill = "Summon Squire", tooltip = "Your Squire regenerates 20% of maximum ^xE05030Life ^7per second only after taking no Damage for 8 seconds.\nOff by default, as in a fight.", apply = function(val, modList, enemyModList)
+		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Condition:NotDamagedInPast8Seconds", "FLAG", true, "Config") }, "Config")
+	end },
 	{ label = "Summon Elemental Relic:", ifSkill = "Summon Elemental Relic" },
 	{ var = "summonElementalRelicEnableAngerAura", type = "check", defaultState = true, label = "Enable Anger Aura:", ifSkill = "Summon Elemental Relic", apply = function(val, modList, enemyModList)
 		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillId", skillId = "Anger" }, { type = "SkillName", skillName = "Summon Elemental Relic", summonSkill = true })

@@ -73,7 +73,7 @@ return function(mod, flag)
 #emit
 
 #monster Metadata/Monsters/Companions/SquirePlayerSummoned Squire
-#mod mod("LifeRegenPercent", "BASE", 20)
+#mod mod("LifeRegenPercent", "BASE", 20, 0, 0, { type = "Condition", var = "NotDamagedInPast8Seconds" })
 #mod flag("ParentMovementSpeedApplies")
 #emit
 
