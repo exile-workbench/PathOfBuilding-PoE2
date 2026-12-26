@@ -644,6 +644,9 @@ local configSettings = {
 	{ var = "playerInSquirePresence", type = "check", defaultState = true, label = "Are you in your Squire's Presence?", ifSkill = "Summon Squire", tooltip = "Applies the \"Allies in your Presence\" modifiers of your Squire's items to you.\nLikely, not confirmed in-game. On by default.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:InSquirePresence", "FLAG", true, "Config")
 	end },
+	{ var = "squireLowMana", type = "check", label = "Is your Squire on Low ^x7070FFMana?", ifSkill = "Summon Squire", tooltip = "Your Squire has no ^x7070FFMana^7.\nThat he does not count as on Low ^x7070FFMana ^7then is likely, not confirmed in-game. Off by default.", apply = function(val, modList, enemyModList)
+		modList:NewMod("MinionModifier", "LIST", { type = "Squire", mod = modLib.createMod("Condition:LowMana", "FLAG", true, "Config") }, "Config")
+	end },
 	{ var = "squireNotDamagedRecently", type = "check", label = "Not damaged in the past 8 seconds:", ifSkill = "Summon Squire", tooltip = "Your Squire regenerates 20% of maximum ^xE05030Life ^7per second only after taking no Damage for 8 seconds.\nOff by default, as in a fight.", apply = function(val, modList, enemyModList)
 		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Condition:NotDamagedInPast8Seconds", "FLAG", true, "Config") }, "Config")
 	end },

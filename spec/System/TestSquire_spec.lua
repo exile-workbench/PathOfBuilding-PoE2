@@ -39,10 +39,19 @@ describe("Squire", function()
 		assert.are.equals(90, env.player.output.PhysicalDamageReductionMax)
 	end)
 
-	it("has no Mana and is not on Low Mana", function()
+	it("has no Mana, and is on Low Mana only by the option", function()
 		local env = summonSquire({ ["Gloves"] = newItem("Linen Wraps", "+100 to maximum Mana\n+50 to Intelligence\n60% increased Damage while on Low Mana") })
 		assert.are.equals(0, env.minion.output.Mana)
 		assert.are.equals(0, env.minion.modDB:Sum("INC", nil, "Damage"))
+		assert.are.equals(60, refresh({ squireLowMana = true }).minion.modDB:Sum("INC", nil, "Damage"))
+	end)
+
+	it("gives nobody an aura that stands on whether he is on Low Mana", function()
+		local items = { ["Helmet"] = newItem("Rusted Greathelm", "While you are not on Low Mana, you and Allies in your Presence have Unholy Might") }
+		local env = summonSquire(items)
+		assert.is_false(env.player.modDB:Flag(nil, "Condition:UnholyMight") or false)
+		env = refresh({ squireLowMana = true })
+		assert.is_false(env.player.modDB:Flag(nil, "Condition:UnholyMight") or false)
 	end)
 
 	it("has 20% less Stun Threshold than his Life", function()

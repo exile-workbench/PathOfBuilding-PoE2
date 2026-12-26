@@ -1425,6 +1425,14 @@ end
 ---@param env Env
 ---@param buffs table<string, ModList>
 local function applySquireAuras(env, buffs)
+	-- He has no Mana, and whether that is Low Mana is not known: "not on Low Mana" gives nothing
+	local function needsNotLowMana(mod)
+		for _, tag in ipairs(mod) do
+			if tag.type == "Condition" and tag.var == "LowMana" and tag.neg then
+				return true
+			end
+		end
+	end
 	local alliesInPresence = env.modDB:Flag(nil, "Condition:InSquirePresence")
 	for _, activeSkill in ipairs(env.player.activeSkillList) do
 		local squire = activeSkill.minion
@@ -1437,8 +1445,9 @@ local function applySquireAuras(env, buffs)
 				t_insert(actors, env.minion)
 			end
 			local weaponSources = { }
-			for _, value in ipairs(squire.modDB:List(nil, "ExtraAura")) do
-				local mods = { value.mod }
+			for _, entry in ipairs(squire.modDB:Tabulate("LIST", nil, "ExtraAura")) do
+				local value = entry.value
+				local mods = needsNotLowMana(entry.mod) and { } or { value.mod }
 				if value.mod.name == "GainMainHandDmgFromParent" then
 					-- CalcOffence takes the weapon of the parent for this flag, here it is the Squire's
 					mods = { }
