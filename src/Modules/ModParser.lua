@@ -5665,6 +5665,10 @@ local specialModList = {
 	["nearby allies have culling strike"] = { mod("ExtraAura", "LIST", { onlyAllies = true, mod = flag("CanCull") }) },
 	["hits that stun enemies have culling strike"] = { mod("CanCull", "FLAG", 1, { type = "Condition", var = "AlwaysStunning" }) },
 	["hits that heavy stun enemies have culling strike"] = { mod("CanCull", "FLAG", 1, { type = "Condition", var = "AlwaysHeavyStunning" }) },
+	-- Without an effect on numbers
+	["insufficient mana doesn't prevent your sword skills"] = { },
+	["insufficient mana doesn't prevent your melee attacks"] = { },
+	["deal (%d+)%% of overkill damage to enemies within (%d+) metres? of the enemy killed"] = { }, -- Helps to clear only
 	-- Azmeri Spirits
 	["possessed by spirit of the boar"] = { -- Without a duration it is permanent. The exploding boars are not counted
 		mod("DamageGainAsPhysical", "BASE", 20),

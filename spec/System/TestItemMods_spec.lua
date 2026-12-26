@@ -1204,4 +1204,16 @@ Has +1 to maximum Runic Ward per 2 player levels
 		runCallback("OnFrame")
 		assert.are.equals(10, build.calcsTab.mainEnv.enemyDB:Sum("INC", nil, "DamageTaken"))
 	end)
+
+	it("reads the lines that change no number, and takes no damage from Overkill", function()
+		for _, line in ipairs({
+			"Insufficient Mana doesn't prevent your Sword Skills",
+			"Insufficient Mana doesn't prevent your Melee Attacks",
+			"Deal 30% of Overkill damage to enemies within 2 metres of the enemy killed",
+		}) do
+			local modList, extra = modLib.parseMod(line)
+			assert.are.same({ }, modList)
+			assert.is_nil(extra)
+		end
+	end)
 end)
