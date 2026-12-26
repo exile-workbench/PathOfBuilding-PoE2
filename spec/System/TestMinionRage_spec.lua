@@ -107,6 +107,15 @@ describe("Minion Rage", function()
 		assert.are.equals(30, output.MaximumRage)
 	end)
 
+	it("loses 5 Rage per second after 4 seconds", function()
+		setupMinionSkill("Metadata/Items/Gems/SkillGemSkeletalReaver")
+
+		local output = setMinionRage(20)
+
+		assert.are.equals(4, output.InherentRageLossDelay)
+		assert.are.equals(5, output.InherentRageLoss)
+	end)
+
 	it("grants Skeletal Reavers 3% increased Attack Speed per Rage", function()
 		setupMinionSkill("Metadata/Items/Gems/SkillGemSkeletalReaver")
 
