@@ -1396,6 +1396,57 @@ local function addMinionModifiers(modList, skillCfg, minion)
 	end
 end
 
+-- Initialises a minion of a skill other than the main one, once per calculation
+---@param env Env
+---@param activeSkill ActiveSkill
+---@param buffs table<string, ModList>
+local function initOtherMinion(env, activeSkill, buffs)
+	local minion = activeSkill.minion
+	if minion == env.minion or minion.modDB.initialised then
+		return
+	end
+	minion.modDB.initialised = true
+	minion.output = minion.output or { }
+	initMinionModDB(env, activeSkill)
+	addMinionModifiers(activeSkill.skillModList, activeSkill.skillCfg, minion)
+	for _, name in ipairs(minion.modDB:List(nil, "Keystone")) do
+		if env.spec.tree.keystoneMap[name] then
+			minion.modDB:AddList(env.spec.tree.keystoneMap[name].modList)
+		end
+	end
+	for _, modList in pairs(buffs) do
+		addMinionModifiers(modList, activeSkill.skillCfg, minion)
+	end
+	doActorAttribsConditions(env, minion)
+end
+
+-- Applies the "Allies in your Presence" modifiers of the Squire's items to the player and the main skill's minion.
+-- The Squire is not his own ally, so he only gains the "You and Allies in your Presence" ones himself.
+---@param env Env
+---@param buffs table<string, ModList>
+local function applySquireAuras(env, buffs)
+	if not env.modDB:Flag(nil, "Condition:InSquirePresence") then
+		return
+	end
+	for _, activeSkill in ipairs(env.player.activeSkillList) do
+		local squire = activeSkill.minion
+		local skillFlags = env.mode == "CALCS" and activeSkill.activeEffect.statSetCalcs.skillFlags or activeSkill.activeEffect.statSet.skillFlags
+		-- Without an item set of his own he has copies of the player's items, whose auras already apply
+		if activeSkill.activeEffect.grantedEffect.id == "SquireCompanionPlayer" and squire and not skillFlags.disable and squire.itemSet.id ~= env.build.itemsTab.activeItemSetId then
+			initOtherMinion(env, activeSkill, buffs)
+			for _, value in ipairs(squire.modDB:List(nil, "ExtraAura")) do
+				for _, actor in ipairs({ env.player, env.minion }) do
+					if (actor ~= squire or not value.onlyAllies) and not actor.modDB:Flag(nil, "HiddenMonster") then
+						local inc = actor.modDB:Sum("INC", nil, "BuffEffectOnSelf", "AuraEffectOnSelf")
+						local more = actor.modDB:More(nil, "BuffEffectOnSelf", "AuraEffectOnSelf")
+						actor.modDB:ScaleAddList({ value.mod }, (1 + inc / 100) * more)
+					end
+				end
+			end
+		end
+	end
+end
+
 ---@param actor Actor
 local function initWarcryPower(actor)
 	local modDB, output = actor.modDB, actor.output
@@ -3559,6 +3610,8 @@ function calcs.perform(env, skipEHP)
 		end
 	end
 
+	applySquireAuras(env, buffs)
+
 	-- Check for modifiers to apply to actors affected by player auras or curses
 	for _, value in ipairs(modDB:List(nil, "AffectedByAuraMod")) do
 		for actor in pairs(affectedByAura) do
@@ -3720,20 +3773,7 @@ function calcs.perform(env, skipEHP)
 			local minion = activeSkill.minion
 			if minion and not seenMinions[minion] and not skillFlags.disable and includeSkill(activeSkill, skillFlags) then
 				seenMinions[minion] = true
-				if minion ~= env.minion then
-					minion.output = minion.output or { }
-					initMinionModDB(env, activeSkill)
-					addMinionModifiers(activeSkill.skillModList, activeSkill.skillCfg, minion)
-					for _, name in ipairs(minion.modDB:List(nil, "Keystone")) do
-						if env.spec.tree.keystoneMap[name] then
-							minion.modDB:AddList(env.spec.tree.keystoneMap[name].modList)
-						end
-					end
-					for _, modList in pairs(buffs) do
-						addMinionModifiers(modList, activeSkill.skillCfg, minion)
-					end
-					doActorAttribsConditions(env, minion)
-				end
+				initOtherMinion(env, activeSkill, buffs)
 				calcs.doActorLifeManaSpirit(minion, true)
 				totalLife = totalLife + minion.output.Life
 				t_insert(lifeList, {

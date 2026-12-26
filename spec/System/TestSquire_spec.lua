@@ -89,4 +89,34 @@ describe("Squire", function()
 		env = refresh({ squireNotDamagedRecently = true })
 		assert.are.near(env.minion.output.Life * 0.2, env.minion.output.LifeRegenRecovery, 0.1)
 	end)
+
+	it("affects the player with the Presence modifiers of his items", function()
+		local env = summonSquire({
+			["Gloves"] = newItem("Linen Wraps", "Allies in your Presence deal 50% increased Damage\n10% increased Damage"),
+			["Boots"] = newItem("Rough Greaves", "You and Allies in your Presence have +20% to Chaos Resistance"),
+		})
+		local withoutAura = refresh({ playerInSquirePresence = false }).player
+		assert.are.equals(0, withoutAura.modDB:Sum("INC", nil, "Damage"))
+		local chaosResist = withoutAura.output.ChaosResistTotal
+
+		env = refresh({ playerInSquirePresence = true })
+		assert.are.equals(50, env.player.modDB:Sum("INC", nil, "Damage"))
+		assert.are.equals(chaosResist + 20, env.player.output.ChaosResistTotal)
+		assert.are.equals(10, env.minion.modDB:Sum("INC", nil, "Damage"))
+		assert.are.equals(20, env.minion.output.ChaosResistTotal)
+
+		-- The same while the player uses another skill
+		build.skillsTab:PasteSocketGroup("Spark 10/0  1")
+		build.mainSocketGroup = 2
+		env = refresh()
+		assert.is_nil(env.minion)
+		assert.are.equals(50, env.player.modDB:Sum("INC", nil, "Damage"))
+		assert.are.equals(chaosResist + 20, env.player.output.ChaosResistTotal)
+
+		-- A Squire without an item set of his own wears copies of the player's items
+		build.skillsTab.socketGroupList[1].gemList[1].skillMinionItemSet = build.itemsTab.activeItemSetId
+		build.itemsTab.slots["Gloves"]:SetSelItemId(build.itemsTab.itemSets[2]["Gloves"].selItemId)
+		env = refresh()
+		assert.are.equals(10, env.player.modDB:Sum("INC", nil, "Damage"))
+	end)
 end)
