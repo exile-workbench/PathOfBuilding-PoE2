@@ -472,6 +472,28 @@ function calcs.getMinionItemSet(env, srcInstance, isMainSkill)
 	return itemsTab.itemSets[srcInstance[key]]
 end
 
+-- Whether an item set is the Squire's own. A gem that names no set gets the first one, which is the player's:
+-- the active set always is, the first one when it fills a slot he does not have and its title does not name him
+---@param build Build
+---@param itemSet table
+---@return boolean
+function calcs.isSquireItemSet(build, itemSet)
+	local itemsTab = build.itemsTab
+	if itemSet.id == itemsTab.activeItemSetId then
+		return false
+	end
+	if itemSet.id ~= itemsTab.itemSetOrderList[1] or (itemSet.title or ""):lower():find("squire", 1, true) then
+		return true
+	end
+	local uses = data.skills.SquireCompanionPlayer.minionUses
+	for _, slot in ipairs(itemsTab.orderedSlots) do
+		if not slot.nodeId and not slot.parentSlot and not uses[baseWeaponSlotName(slot.slotName)] and itemSet[slot.slotName].selItemId > 0 then
+			return false
+		end
+	end
+	return true
+end
+
 -- Get the items used by a minion, from its own item set or shared with the player
 ---@param env Env
 ---@param uses table<string, boolean>

@@ -1421,35 +1421,41 @@ local function initOtherMinion(env, activeSkill, buffs)
 end
 
 -- Applies the "Allies in your Presence" modifiers of the Squire's items to the player and the main skill's minion.
--- The Squire is not his own ally, so he only gains the "You and Allies in your Presence" ones himself.
+-- The Squire is not his own ally, so he only gains the "You and Allies in your Presence" ones himself, wherever the player stands.
 ---@param env Env
 ---@param buffs table<string, ModList>
 local function applySquireAuras(env, buffs)
-	if not env.modDB:Flag(nil, "Condition:InSquirePresence") then
-		return
-	end
+	local alliesInPresence = env.modDB:Flag(nil, "Condition:InSquirePresence")
 	for _, activeSkill in ipairs(env.player.activeSkillList) do
 		local squire = activeSkill.minion
 		local skillFlags = env.mode == "CALCS" and activeSkill.activeEffect.statSetCalcs.skillFlags or activeSkill.activeEffect.statSet.skillFlags
-		-- Without an item set of his own he has copies of the player's items, whose auras already apply
-		if activeSkill.activeEffect.grantedEffect.id == "SquireCompanionPlayer" and squire and not skillFlags.disable and squire.itemSet.id ~= env.build.itemsTab.activeItemSetId then
+		-- An item set of the player says nothing of the Squire's items
+		if activeSkill.activeEffect.grantedEffect.id == "SquireCompanionPlayer" and squire and not skillFlags.disable and calcs.isSquireItemSet(env.build, squire.itemSet) then
 			initOtherMinion(env, activeSkill, buffs)
+			local actors = { squire, alliesInPresence and env.player }
+			if alliesInPresence and env.minion ~= squire then
+				t_insert(actors, env.minion)
+			end
+			local weaponSources = { }
 			for _, value in ipairs(squire.modDB:List(nil, "ExtraAura")) do
 				local mods = { value.mod }
 				if value.mod.name == "GainMainHandDmgFromParent" then
 					-- CalcOffence takes the weapon of the parent for this flag, here it is the Squire's
 					mods = { }
-					local percent = squire.modDB:Sum("BASE", { source = value.mod.source }, "Multiplier:MainHandDamageToAllies")
+					local source = value.mod.source
+					-- The sum holds every such line of the item
+					local percent = weaponSources[source] and 0 or squire.modDB:Sum("BASE", { source = source }, "Multiplier:MainHandDamageToAllies")
+					weaponSources[source] = true
 					for _, damageType in ipairs({ "Physical", "Lightning", "Cold", "Fire", "Chaos" }) do
 						for _, bound in ipairs({ "Min", "Max" }) do
 							local damage = squire.itemList["Weapon 1"] and squire.weaponData1[damageType..bound]
 							if damage then
-								t_insert(mods, modLib.createMod(damageType..bound, "BASE", m_ceil(damage * percent / 100), value.mod.source, { type = "SkillType", skillType = SkillType.Attack }))
+								t_insert(mods, modLib.createMod(damageType..bound, "BASE", m_ceil(damage * percent / 100), source, { type = "SkillType", skillType = SkillType.Attack }))
 							end
 						end
 					end
 				end
-				for _, actor in ipairs({ env.player, env.minion }) do
+				for _, actor in ipairs(actors) do
 					if (actor ~= squire or not value.onlyAllies) and not actor.modDB:Flag(nil, "HiddenMonster") then
 						local inc = actor.modDB:Sum("INC", nil, "BuffEffectOnSelf", "AuraEffectOnSelf")
 						local more = actor.modDB:More(nil, "BuffEffectOnSelf", "AuraEffectOnSelf")

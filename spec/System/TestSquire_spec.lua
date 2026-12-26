@@ -132,6 +132,36 @@ describe("Squire", function()
 		assert.are.equals(0, env.minion.modDB:Sum("BASE", attack, "ColdMin"))
 	end)
 
+	it("keeps the auras of an item set that is the player's from the player", function()
+		-- The gem names no set, so PoB takes the first one: the player's, while another one is active
+		local gloves = newItem("Linen Wraps", "Allies in your Presence deal 50% increased Damage")
+		local gear = build.itemsTab:NewItemSet(2, "Second")
+		build.itemsTab:SetActiveItemSet(gear.id)
+		build.itemsTab.itemSets[1]["Gloves"].selItemId = gloves.id
+		build.itemsTab.itemSets[1]["Ring 1"].selItemId = newItem("Iron Ring").id
+		build.skillsTab:PasteSocketGroup("skillId:SquireCompanionPlayer Summon Squire 12/0  1\nIce Strike 12/0  1")
+		assert.are.equals(0, refresh().player.modDB:Sum("INC", nil, "Damage"))
+		-- By its title it is his
+		build.itemsTab.itemSets[1].title = "My Squire"
+		assert.are.equals(50, refresh().player.modDB:Sum("INC", nil, "Damage"))
+	end)
+
+	it("has his own share of the Presence modifiers wherever the player stands", function()
+		local env = summonSquire({ ["Boots"] = newItem("Rough Greaves", "You and Allies in your Presence have +20% to Chaos Resistance") }, nil, { playerInSquirePresence = false })
+		assert.are.equals(20, env.minion.output.ChaosResistTotal)
+		local alone = env.player.output.ChaosResistTotal
+		assert.are.equals(alone + 20, refresh({ playerInSquirePresence = true }).player.output.ChaosResistTotal)
+	end)
+
+	it("counts two weapon damage lines of one item once each", function()
+		local line = "\nAllies in your Presence gain added Attack Damage equal\nto 12% of your main hand Weapon's damage"
+		local env = summonSquire({
+			["Weapon 1"] = newItem("Bolting Quarterstaff", "Adds 100 to 200 Cold Damage"),
+			["Body Armour"] = newItem("Quilted Vest", "+10 to maximum Life" .. line .. line),
+		})
+		assert.are.equals(24, env.player.modDB:Sum("BASE", { skillTypes = { [SkillType.Attack] = true } }, "ColdMin"))
+	end)
+
 	it("is on Low Life only by the option", function()
 		local env = summonSquire({ ["Gloves"] = newItem("Linen Wraps", "100% increased Damage while on Low Life") })
 		assert.are.equals(0, env.minion.modDB:Sum("INC", nil, "Damage"))
