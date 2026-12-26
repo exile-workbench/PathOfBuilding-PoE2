@@ -23701,9 +23701,9 @@ skills["WhirlingAssaultPlayer"] = {
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "skill_stat_descriptions",
 
-			-- This is sort of an approximation. This skill would probably need some sort of complex animation
-			-- simulation or something to calculate properly, but on average this seems to be how many times each
-			-- attack hits in-game
+			-- The animation has 17 damage patterns, and a target hit by one is skipped by the next, so a target that stays
+			-- in reach is hit 9 times per use, or 8 times when the use is shorter than 1.7 seconds. The exact limit is likely,
+			-- not confirmed. A target that starts out of reach is hit fewer times
 			statMap = {
 				["base_skill_show_average_damage_instead_of_dps"] = {
 				},
@@ -23717,7 +23717,9 @@ skills["WhirlingAssaultPlayer"] = {
 				melee = true, -- melee attack type or stat, and not a projectile
 			},
 			baseMods = {
-				skill("hitTimeMultiplier", 1 / 7),
+				skill("hitTimeMultiplier", 1 / 9),
+				skill("fastUseTime", 1.7),
+				skill("fastHitTimeMultiplier", 1 / 8),
 			},
 			constantStats = {
 				{ "attack_maximum_action_distance_+", 42 },

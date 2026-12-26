@@ -49,4 +49,20 @@ describe("Squire", function()
 		local env = summonSquire({ })
 		assert.are.near(env.minion.output.Life * 0.8, env.minion.output.StunThreshold, 0.001)
 	end)
+
+	it("hits one target 9 times with a slow Whirling Assault, 8 times with a fast one", function()
+		local staff = newItem("Bolting Quarterstaff")
+		local output = summonSquire({ ["Weapon 1"] = staff }, "Whirling Assault 12/0  1").minion.output
+		assert.is_true(output.Time >= 1.7)
+		assert.are.near(9, output.HitSpeed / output.Speed, 0.001)
+
+		build.itemsTab.itemSets[2]["Gloves"].selItemId = newItem("Linen Wraps", "50% increased Attack Speed").id
+		output = refresh().minion.output
+		assert.is_true(output.Time < 1.7)
+		assert.are.near(8, output.HitSpeed / output.Speed, 0.001)
+
+		assert.is_true(build.configTab.varControls.whirlingAssaultHits.shown())
+		output = refresh({ whirlingAssaultHits = 3 }).minion.output
+		assert.are.near(3, output.HitSpeed / output.Speed, 0.001)
+	end)
 end)

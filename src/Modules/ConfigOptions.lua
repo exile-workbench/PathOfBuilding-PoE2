@@ -581,6 +581,10 @@ local configSettings = {
 	{ var = "summonCompanionEnableCurses", type = "check", defaultState = true, label = "Enable curses:", ifSkillFlag = "summonBeast", includeTransfigured = true, tooltip = "Enable any curse skills that your Companions have.", apply = function(val, modList, enemyModList)
 		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillType", skillType = SkillType.AppliesCurse }, { type = "SkillName", skillName = "Companion", partialMatch = true, summonSkill = true })
 	end },
+	{ label = "Whirling Assault:", ifSkill = { "Whirling Assault", "WhirlingAssaultPlayer" } },
+	{ var = "whirlingAssaultHits", type = "count", label = "Hits per use on one target:", ifSkill = { "Whirling Assault", "WhirlingAssaultPlayer" }, tooltip = "If not specified, a target that stays in reach is hit 9 times per use, or 8 times when the use takes less than 1.7 seconds.\nA target that starts out of reach is hit fewer times.", apply = function(val, modList, enemyModList)
+		modList:NewMod("SkillData", "LIST", { key = "hitsPerUse", value = val }, "Config", { type = "SkillName", skillName = "Whirling Assault" })
+	end },
 	{ label = "Summon Squire:", ifSkill = "Summon Squire" },
 	{ var = "squireSkillsUsed", type = "count", label = "Different skills used in the past 8 seconds:", ifSkill = "Summon Squire", tooltip = "If not specified, your Squire is assumed to have used every different Skill socketed in Summon Squire.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Multiplier:SquireSkillsUsed", "OVERRIDE", val, "Config")

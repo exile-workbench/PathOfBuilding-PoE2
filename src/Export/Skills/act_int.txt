@@ -1601,10 +1601,12 @@ statMap = {
 #set WhirlingAssaultPlayer
 #flags auto
 
--- This is sort of an approximation. This skill would probably need some sort of complex animation
--- simulation or something to calculate properly, but on average this seems to be how many times each
--- attack hits in-game
-#baseMod skill("hitTimeMultiplier", 1 / 7)
+-- The animation has 17 damage patterns, and a target hit by one is skipped by the next, so a target that stays
+-- in reach is hit 9 times per use, or 8 times when the use is shorter than 1.7 seconds. The exact limit is likely,
+-- not confirmed. A target that starts out of reach is hit fewer times
+#baseMod skill("hitTimeMultiplier", 1 / 9)
+#baseMod skill("fastUseTime", 1.7)
+#baseMod skill("fastHitTimeMultiplier", 1 / 8)
 statMap = {
 	["base_skill_show_average_damage_instead_of_dps"] = {
 	},

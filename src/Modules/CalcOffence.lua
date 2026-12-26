@@ -31,6 +31,19 @@ local tempTable4 = { }
 
 local isElemental = { Fire = true, Cold = true, Lightning = true }
 
+-- Portion of a skill's use time between two hits, which can depend on how long the use takes
+---@param skillData table
+---@param useTime number
+---@return number
+local function getHitTimeMultiplier(skillData, useTime)
+	if skillData.hitsPerUse then
+		return 1 / skillData.hitsPerUse
+	elseif skillData.fastUseTime and useTime < skillData.fastUseTime then
+		return skillData.fastHitTimeMultiplier
+	end
+	return skillData.hitTimeMultiplier
+end
+
 -- List of all damage types, ordered according to the conversion sequence
 local dmgTypeList = {"Physical", "Lightning", "Cold", "Fire", "Chaos"}
 local dmgTypeFlags = {
@@ -3404,7 +3417,7 @@ function calcs.offence(env, actor, activeSkill)
 			output.HitTime = m_max(output.Time, globalOutput.DetonationTime / globalOutput.ActiveEarthquakeLimit)
 			output.HitSpeed = 1 / output.HitTime
 		elseif skillData.hitTimeMultiplier and output.Time and not skillData.triggeredOnDeath then
-			output.HitTime = output.Time * skillData.hitTimeMultiplier
+			output.HitTime = output.Time * getHitTimeMultiplier(skillData, output.Time)
 			if skillFlags.channelRelease and skillData.minChannelTime then
 				output.HitTime = m_max(output.HitTime, skillData.minChannelTime)
 			end
@@ -3515,7 +3528,7 @@ function calcs.offence(env, actor, activeSkill)
 		elseif skillData.timeOverride and not skillData.triggeredOnDeath then
 			output.Time = skillData.timeOverride
 		elseif skillData.hitTimeMultiplier and output.Time and not skillData.triggeredOnDeath then
-			output.HitTime = output.Time * skillData.hitTimeMultiplier
+			output.HitTime = output.Time * getHitTimeMultiplier(skillData, output.Time)
 			if skillFlags.channelRelease and skillData.minChannelTime then
 				output.HitTime = m_max(output.HitTime, skillData.minChannelTime)
 			end
@@ -3556,15 +3569,16 @@ function calcs.offence(env, actor, activeSkill)
 			t_insert(breakdown.HitSpeed, s_format("= %.2f", output.HitSpeed))
 		elseif skillData.hitTimeMultiplier and output.Time and not skillData.triggeredOnDeath then
 			breakdown.HitTime = { }
-			if m_floor(skillData.hitTimeMultiplier) ~= skillData.hitTimeMultiplier then
-				t_insert(breakdown.HitTime, s_format(colorCodes.CUSTOM.."NOTE: First stage has a %.2fx channel time multiplier", skillData.hitTimeMultiplier - m_floor(skillData.hitTimeMultiplier)))
+			local hitTimeMultiplier = getHitTimeMultiplier(skillData, output.Time)
+			if m_floor(hitTimeMultiplier) ~= hitTimeMultiplier then
+				t_insert(breakdown.HitTime, s_format(colorCodes.CUSTOM.."NOTE: First stage has a %.2fx channel time multiplier", hitTimeMultiplier - m_floor(hitTimeMultiplier)))
 			end
 			if isAttack then
 				t_insert(breakdown.HitTime, s_format("%.2f ^8(attack time)", output.Time))
 			else
 				t_insert(breakdown.HitTime, s_format("%.2f ^8(cast time)", output.Time))
 			end
-			t_insert(breakdown.HitTime, s_format("x %.2f ^8(channel time multiplier)", skillData.hitTimeMultiplier))
+			t_insert(breakdown.HitTime, s_format("x %.2f ^8(channel time multiplier)", hitTimeMultiplier))
 			t_insert(breakdown.HitTime, s_format("= %.2f", output.HitTime))
 			breakdown.HitSpeed = { }
 			if output.Cooldown and skillData.triggered then
