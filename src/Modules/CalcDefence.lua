@@ -1953,7 +1953,12 @@ function calcs.defence(env, actor)
 	end
 
 	-- Miscellaneous: move speed, avoidance, weapon swap speed
-	output.MovementSpeedMod = modDB:Override(nil, "MovementSpeed") or (modDB:Flag(nil, "MovementSpeedEqualHighestLinkedPlayers") and actor.partyMembers.output.MovementSpeedMod or (round((1 + modDB:Sum("BASE", nil, "MovementSpeed")) * calcLib.mod(modDB, nil, "MovementSpeed"), 3)))
+	-- Some minions add the final movement speed modifier of the player to their own increased movement speed, in whole percent
+	local addsParentSpeed = modDB:Flag(nil, "ParentMovementSpeedApplies")
+	if addsParentSpeed then
+		modDB:NewMod("MovementSpeed", "INC", round((actor.parent.output.MovementSpeedMod - 1) * 100), "Player")
+	end
+	output.MovementSpeedMod = modDB:Override(nil, "MovementSpeed") or (modDB:Flag(nil, "MovementSpeedEqualHighestLinkedPlayers") and actor.partyMembers.output.MovementSpeedMod or (round((1 + modDB:Sum("BASE", nil, "MovementSpeed")) * calcLib.mod(modDB, nil, "MovementSpeed"), addsParentSpeed and 2 or 3)))
 	if modDB:Flag(nil, "MovementSpeedCannotBeBelowBase") then
 		output.MovementSpeedMod = m_max(output.MovementSpeedMod, 1)
 	end

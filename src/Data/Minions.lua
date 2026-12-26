@@ -834,6 +834,7 @@ minions["Squire"] = {
 		mod("Mana", "OVERRIDE", 0, 0, 0), -- base_mana_does_not_exist [base_mana_does_not_exist = 1]
 		mod("Cost", "MORE", -100, 0, 0), -- no_cost [no_cost = 1]
 		mod("LifeRegenPercent", "BASE", 20),
+		flag("ParentMovementSpeedApplies"),
 	},
 }
 
