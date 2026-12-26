@@ -14,8 +14,6 @@ local armour = ""
 local ailmentThreshold = ""
 local poiseThreshold = ""
 local leechResistance = ""
-local moreElementalDamage = ""
-local moreChaosDamage = ""
 local minionLevel = ""
 for stats in dat("DefaultMonsterStats"):Rows() do
 	accuracy = accuracy .. stats.Accuracy .. ", "
@@ -26,8 +24,6 @@ for stats in dat("DefaultMonsterStats"):Rows() do
 	ailmentThreshold = ailmentThreshold .. stats.AilmentThreshold .. ", "
 	poiseThreshold = poiseThreshold .. stats.PoiseThreshold .. ", "
 	leechResistance = leechResistance .. stats.LeechResistance .. ", "
-	moreElementalDamage = moreElementalDamage .. stats.MoreElementalDamage .. ", "
-	moreChaosDamage = moreChaosDamage .. stats.MoreChaosDamage .. ", "
 end
 local function monsterConstant(id)
 	local row = dat("GameConstants"):GetRow("Id", id)
@@ -53,8 +49,6 @@ out:write('data.monsterArmourTable = { '..armour..'}\n')
 out:write('data.monsterAilmentThresholdTable = { '..ailmentThreshold..'}\n')
 out:write('data.monsterPoiseThresholdTable = { '..poiseThreshold..'}\n')
 out:write('data.monsterLeechResistanceTable = { '..leechResistance..'}\n')
-out:write('data.monsterMoreElementalDamageTable = { '..moreElementalDamage..'}\n')
-out:write('data.monsterMoreChaosDamageTable = { '..moreChaosDamage..'}\n')
 out:write('\n')
 
 out:write('-- From MinionGemLevelScaling.dat\n')

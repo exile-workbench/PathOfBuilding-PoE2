@@ -312,7 +312,6 @@ data.misc = { -- magic numbers
 	pinnacleBossPen = 15 / 5,
 	uberBossDPSMult = 10 / 4.25,
 	uberBossPen = 40 / 5,
-	uniqueMonsterDamageMult = 1 - 35 / 100, -- MonsterUnique5
 	-- ehp helper function magic numbers
 	ehpCalcSpeedUp = 8,
 	-- max damage can be increased for more accuracy
@@ -971,13 +970,7 @@ Uber Pinnacle Boss adds the following modifiers:
 	^770% less to enemy Damage taken
 	]]..tostring(m_floor(data.misc.uberBossDPSMult * 100))..[[% of monster Damage of each type
 	]]..tostring(m_floor(data.misc.uberBossDPSMult * 4.25 * 100))..[[% of monster Damage total
-	]]..tostring(data.misc.uberBossPen)..[[% penetration
-
-The bosses with the game's numbers hit with one type of damage, a plain hit of a unique monster of their level:
-	35% less Damage, more Elemental and Chaos Damage by level (4 times the Elemental and twice the Chaos from level 80)
-	The Damage of a single skill can be higher
-	Campaign or Map Boss: no enemy Resistances, a few bosses have 30% or 60% to one element
-	Pinnacle Boss: +30% to enemy Elemental Resistances as Xesht has, others have 0% to 50%]]
+	]]..tostring(data.misc.uberBossPen)..[[% penetration]]
 end
 
 -- Load skills
