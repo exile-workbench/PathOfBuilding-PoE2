@@ -5665,6 +5665,12 @@ local specialModList = {
 	["nearby allies have culling strike"] = { mod("ExtraAura", "LIST", { onlyAllies = true, mod = flag("CanCull") }) },
 	["hits that stun enemies have culling strike"] = { mod("CanCull", "FLAG", 1, { type = "Condition", var = "AlwaysStunning" }) },
 	["hits that heavy stun enemies have culling strike"] = { mod("CanCull", "FLAG", 1, { type = "Condition", var = "AlwaysHeavyStunning" }) },
+	-- Azmeri Spirits
+	["possessed by spirit of the boar"] = { -- Without a duration it is permanent. The exploding boars are not counted
+		mod("DamageGainAsPhysical", "BASE", 20),
+		mod("AilmentMagnitude", "INC", 50, nil, 0, KeywordFlag.Bleed),
+		mod("DamageTaken", "INC", -8),
+	},
 	-- Intimidate
 	["permanently intimidate enemies on block"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated") }, { type = "Condition", var = "BlockedRecently" }) },
 	["with a murderous eye jewel socketed, intimidate enemies for (%d) seconds on hit with attacks"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated") }, { type = "Condition", var = "HaveMurderousEyeJewelIn{SlotName}" }) },

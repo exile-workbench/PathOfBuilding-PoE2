@@ -10972,8 +10972,7 @@ c["Poisons you inflict deal Damage 5% faster"]={{[1]={flags=0,keywordFlags=0,nam
 c["Possessed by Spirit Of The Bear for 15 seconds on use"]={nil,"Possessed by Spirit Of The Bear for 15 seconds on use "}
 c["Possessed by Spirit Of The Bear for 20 seconds on use"]={nil,"Possessed by Spirit Of The Bear for 20 seconds on use "}
 c["Possessed by Spirit Of The Bear for 20 seconds on use Possessed by Spirit Of The Boar for 20 seconds on use"]={nil,"Possessed by Spirit Of The Bear for 20 seconds on use Possessed by Spirit Of The Boar for 20 seconds on use "}
-c["Possessed by Spirit Of The Boar"]={nil,"Possessed by Spirit Of The Boar "}
-c["Possessed by Spirit Of The Boar 20 to 30 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=20},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=30}},"Possessed by  Of The Boar  "}
+c["Possessed by Spirit Of The Boar"]={{[1]={flags=0,keywordFlags=0,name="DamageGainAsPhysical",type="BASE",value=20},[2]={flags=0,keywordFlags=4194304,name="AilmentMagnitude",type="INC",value=50},[3]={flags=0,keywordFlags=0,name="DamageTaken",type="INC",value=-8}},nil}
 c["Possessed by Spirit Of The Boar for 15 seconds on use"]={nil,"Possessed by Spirit Of The Boar for 15 seconds on use "}
 c["Possessed by Spirit Of The Boar for 20 seconds on use"]={nil,"Possessed by Spirit Of The Boar for 20 seconds on use "}
 c["Possessed by Spirit Of The Boar for 20 seconds on use Possessed by Spirit Of The Cat for 20 seconds on use"]={nil,"Possessed by Spirit Of The Boar for 20 seconds on use Possessed by Spirit Of The Cat for 20 seconds on use "}

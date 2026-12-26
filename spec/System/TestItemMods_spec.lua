@@ -1174,4 +1174,18 @@ Has +1 to maximum Runic Ward per 2 player levels
 			assert.are.equals(100, env.player.output.ShockAvoidChance)
 		end)
 	end)
+
+	it("counts a permanent possession by the Spirit Of The Boar", function()
+		build.configTab.input.customMods = "Possessed by Spirit Of The Boar"
+		build.configTab:BuildModList()
+		build.buildFlag = true
+		runCallback("OnFrame")
+		local modDB = build.calcsTab.mainEnv.modDB
+		assert.are.equals(20, modDB:Sum("BASE", nil, "DamageGainAsPhysical"))
+		assert.are.equals(50, modDB:Sum("INC", { keywordFlags = KeywordFlag.Bleed }, "AilmentMagnitude"))
+		assert.are.equals(0, modDB:Sum("INC", { keywordFlags = KeywordFlag.Poison }, "AilmentMagnitude"))
+		assert.are.equals(-8, modDB:Sum("INC", nil, "DamageTaken"))
+		-- A charm gives it for a time only
+		assert.is_nil((modLib.parseMod("Possessed by Spirit Of The Boar for 20 seconds on use")))
+	end)
 end)
