@@ -119,4 +119,16 @@ describe("Squire", function()
 		env = refresh()
 		assert.are.equals(10, env.player.modDB:Sum("INC", nil, "Damage"))
 	end)
+
+	it("gives the player a part of his own weapon's damage, not of the player's", function()
+		local env = summonSquire({
+			["Weapon 1"] = newItem("Bolting Quarterstaff", "Adds 100 to 200 Cold Damage"),
+			["Body Armour"] = newItem("Quilted Vest", "Allies in your Presence gain added Attack Damage equal\nto 12% of your main hand Weapon's damage"),
+		})
+		local attack = { skillTypes = { [SkillType.Attack] = true } }
+		assert.are.equals(12, env.player.modDB:Sum("BASE", attack, "ColdMin"))
+		assert.are.equals(24, env.player.modDB:Sum("BASE", attack, "ColdMax"))
+		assert.are.equals(0, env.player.modDB:Sum("BASE", { skillTypes = { } }, "ColdMin"))
+		assert.are.equals(0, env.minion.modDB:Sum("BASE", attack, "ColdMin"))
+	end)
 end)

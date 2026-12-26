@@ -1435,11 +1435,25 @@ local function applySquireAuras(env, buffs)
 		if activeSkill.activeEffect.grantedEffect.id == "SquireCompanionPlayer" and squire and not skillFlags.disable and squire.itemSet.id ~= env.build.itemsTab.activeItemSetId then
 			initOtherMinion(env, activeSkill, buffs)
 			for _, value in ipairs(squire.modDB:List(nil, "ExtraAura")) do
+				local mods = { value.mod }
+				if value.mod.name == "GainMainHandDmgFromParent" then
+					-- CalcOffence takes the weapon of the parent for this flag, here it is the Squire's
+					mods = { }
+					local percent = squire.modDB:Sum("BASE", { source = value.mod.source }, "Multiplier:MainHandDamageToAllies")
+					for _, damageType in ipairs({ "Physical", "Lightning", "Cold", "Fire", "Chaos" }) do
+						for _, bound in ipairs({ "Min", "Max" }) do
+							local damage = squire.itemList["Weapon 1"] and squire.weaponData1[damageType..bound]
+							if damage then
+								t_insert(mods, modLib.createMod(damageType..bound, "BASE", m_ceil(damage * percent / 100), value.mod.source, { type = "SkillType", skillType = SkillType.Attack }))
+							end
+						end
+					end
+				end
 				for _, actor in ipairs({ env.player, env.minion }) do
 					if (actor ~= squire or not value.onlyAllies) and not actor.modDB:Flag(nil, "HiddenMonster") then
 						local inc = actor.modDB:Sum("INC", nil, "BuffEffectOnSelf", "AuraEffectOnSelf")
 						local more = actor.modDB:More(nil, "BuffEffectOnSelf", "AuraEffectOnSelf")
-						actor.modDB:ScaleAddList({ value.mod }, (1 + inc / 100) * more)
+						actor.modDB:ScaleAddList(mods, (1 + inc / 100) * more)
 					end
 				end
 			end
