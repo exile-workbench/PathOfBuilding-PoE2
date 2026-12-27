@@ -287,6 +287,7 @@ data.misc = { -- magic numbers
 	IgnitePercentBase = data.gameConstants["IgniteHitDamagePercentPerMinute"] / 60 / 100,
 	IgniteDurationBase = data.gameConstants["BaseIgniteDuration"],
 	ImpaleStoredDamageBase = 0.1,
+	EchoDamageMultiplier = 0.5, -- KeywordPopups, Echo: "The Echo deals 50% less damage"
 	TrapTriggerRadiusBase = 10,
 	MineDetonationRadiusBase = 60,
 	MineAuraRadiusBase = 35,

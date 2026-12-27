@@ -149,6 +149,7 @@ local configSettings = {
 			modList:NewMod("Condition:WarcryMaxHit", "FLAG", true, "Config")
 		end
 	end },
+	{ var = "ancestralSpiritHits", type = "count", label = "Ancestral spirits that hit the target:", ifFlag = "ancestralSpirits", tooltip = "An Ancestrally Boosted Strike summons 2 ancestral spirits that Echo it, each for 50% less Damage.\nNot specified = 0: how many of them hit a single target is not confirmed in-game.\nMore spirits than the Boost summons are not counted." },
 	{ var = "EVBypass", type = "check", label = "Disable Emperor's Vigilance Bypass", ifCond = "EVBypass", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:EVBypass", "FLAG", true, "Config")
 	end },

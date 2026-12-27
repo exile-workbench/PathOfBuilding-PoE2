@@ -514,6 +514,9 @@ return {
 	  { format = "" },
 	  { format = "{2:output:MaxAncestralCallDamageEffect}" },
 	},
+	{ label = "Ancestral Spirits", bgCol = colorCodes.MAINHANDBG, haveOutput = "AncestralSpiritDamageEffect",
+	  { format = "{2:output:AncestralSpiritDamageEffect}", { breakdown = "AncestralSpiritDamageEffect" }, },
+	},
 } }
 } },
 { 3, "Dot", 1, colorCodes.OFFENCE, {{ defaultCollapsed = false, label = "Skill Damage over Time", data = {

@@ -3170,6 +3170,55 @@ describe("TestSkills", function()
 		assert.are.equal(3, build.calcsTab.calcsOutput.StrikeTargets)
 	end)
 
+	it("adds the Echoes of ancestral spirits to a boosted Strike, only by the option", function()
+		build.itemsTab:CreateDisplayItemFromRaw("New Item\nFanatic Greathammer\nQuality: 0")
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("Boneshatter 20/0  1\nAncestral Call II 1/0  1")
+		local function outputWith(spirits, mode)
+			build.configTab.input.ancestralSpiritHits = spirits
+			build.configTab.input.warcryMode = mode
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			return build.calcsTab.mainOutput
+		end
+		local without = outputWith(nil, "AVERAGE")
+		assert.is_true(build.configTab.varControls.ancestralSpiritHits.shown())
+		assert.is_true(without.AncestralCallUptimeRatio > 0 and without.AncestralCallUptimeRatio < 100)
+		for spirits = 1, 2 do
+			local output = outputWith(spirits, "AVERAGE")
+			assert.are.near(1 + without.AncestralCallUptimeRatio / 100 * spirits * 0.5, output.TotalDPS / without.TotalDPS, 1e-9)
+			assert.are.near(output.TotalDPS / without.TotalDPS, output.CombinedDPS / without.CombinedDPS, 1e-9)
+			assert.are.equal(without.AverageHit, output.AverageHit)
+		end
+		-- The Boost summons two
+		assert.are.equal(outputWith(2, "AVERAGE").TotalDPS, outputWith(9, "AVERAGE").TotalDPS)
+
+		local max = outputWith(nil, "MAX")
+		assert.are.near(2, outputWith(2, "MAX").CombinedDPS / max.CombinedDPS, 1e-9)
+	end)
+
+	it("adds no ancestral spirits to a boosted Slam or to a Strike without a Boost", function()
+		build.itemsTab:CreateDisplayItemFromRaw("New Item\nFanatic Greathammer\nQuality: 0")
+		build.itemsTab:AddDisplayItem()
+		for _, group in ipairs({ "Boneshatter 20/0  1", "Earthquake 20/0  1\nFist of War I 1/0  1" }) do
+			build.skillsTab:PasteSocketGroup(group)
+			build.mainSocketGroup = #build.skillsTab.socketGroupList
+			local dps = { }
+			-- An option with a value is always shown, so the last run has none
+			for i = 1, 2 do
+				build.configTab.input.ancestralSpiritHits = i == 1 and 2 or nil
+				build.configTab:BuildModList()
+				build.buildFlag = true
+				runCallback("OnFrame")
+				dps[i] = build.calcsTab.mainOutput.TotalDPS
+			end
+			assert.is_true(dps[1] > 0)
+			assert.are.equal(dps[1], dps[2])
+			assert.is_falsy(build.configTab.varControls.ancestralSpiritHits.shown())
+		end
+	end)
+
 	it("Test chance to empower additional attacks contributes to average count", function()
 		build.itemsTab:CreateDisplayItemFromRaw([[
 			New Item

@@ -4083,7 +4083,30 @@ function calcs.offence(env, actor, activeSkill)
 				}
 			end
 			globalOutput.BoostedAttackUptimeRatioCalculated = true
+
+			-- An Ancestrally Boosted Strike summons spirits that Echo it, 2 of them at the base effect of the Boost
+			if activeSkill.skillTypes[SkillType.Strike] and not activeSkill.skillTypes[SkillType.HasUsageCondition] then
+				skillFlags.ancestralSpirits = true
+				local spirits = round(2 * skillModList:GetMultiplier("AncestralBoostEffect", cfg))
+				local spiritHits = m_min(env.configInput.ancestralSpiritHits or 0, spirits)
+				if spiritHits > 0 then
+					local uptime = skillModList:Flag(nil, "Condition:WarcryMaxHit") and 1 or globalOutput.BoostedAttackUptimeRatio / 100
+					globalOutput.AncestralSpiritEchoes = uptime * spiritHits
+					globalOutput.AncestralSpiritDamageEffect = 1 + globalOutput.AncestralSpiritEchoes * data.misc.EchoDamageMultiplier
+					if globalBreakdown then
+						globalBreakdown.AncestralSpiritDamageEffect = {
+							s_format("1 + (%.2f ^8(uptime of the Boost)", uptime),
+							s_format("x %d ^8(spirits that hit the target)", spiritHits),
+							s_format("x %.2f) ^8(damage of an Echo)", data.misc.EchoDamageMultiplier),
+							s_format("= %.3f", globalOutput.AncestralSpiritDamageEffect),
+						}
+					end
+				end
+			end
 		end
+		-- Echoes are hits of their own: there are more hits, and no hit is bigger
+		local echoHitMult = 1 + (globalOutput.AncestralSpiritEchoes or 0)
+		local echoDamageMult = globalOutput.AncestralSpiritDamageEffect or 1
 
 		-- Calculate maximum sustainable fuses and explosion rate for Explosive Arrow
 		-- Does not take into account mines or traps
@@ -4378,7 +4401,7 @@ function calcs.offence(env, actor, activeSkill)
 		-- Calculate culling DPS
 		local criticalCull = skillModList:Override(cfg, "CriticalCullPercent") or (skillModList:Flag(cfg, "CritCanCull") and data.gameConstants["CullingStrike"..enemyRarity.."Threshold"] or 0)
 		if criticalCull > 0 then
-			criticalCull = m_min(criticalCull, criticalCull * (1 - (1 - output.CritChance / 100) ^ hitRate))
+			criticalCull = m_min(criticalCull, criticalCull * (1 - (1 - output.CritChance / 100) ^ (hitRate * echoHitMult)))
 		end
 		local regularCull = skillModList:Override(cfg, "CullPercent") or (skillModList:Flag(cfg, "CanCull") and data.gameConstants["CullingStrike"..enemyRarity.."Threshold"] or 0)
 		local incCullPercent = 1 + skillModList:Sum("INC", cfg, "CullPercent") / 100
@@ -4921,9 +4944,9 @@ function calcs.offence(env, actor, activeSkill)
 			output.EnergyShieldOnHit = not skillModList:Flag(cfg, "CannotGainEnergyShield") and (skillModList:Sum("BASE", cfg, "EnergyShieldOnHit") + enemyDB:Sum("BASE", cfg, "SelfEnergyShieldOnHit")) or 0
 			output.ManaOnHit = not skillModList:Flag(cfg, "CannotGainMana") and (skillModList:Sum("BASE", cfg, "ManaOnHit") + enemyDB:Sum("BASE", cfg, "SelfManaOnHit")) or 0
 		end
-		output.LifeOnHitRate = output.LifeOnHit * hitRate
-		output.EnergyShieldOnHitRate = output.EnergyShieldOnHit * hitRate
-		output.ManaOnHitRate = output.ManaOnHit * hitRate
+		output.LifeOnHitRate = output.LifeOnHit * hitRate * echoHitMult
+		output.EnergyShieldOnHitRate = output.EnergyShieldOnHit * hitRate * echoHitMult
+		output.ManaOnHitRate = output.ManaOnHit * hitRate * echoHitMult
 
 		-- Calculate gain on kill
 		if skillFlags.totem then
@@ -4953,7 +4976,7 @@ function calcs.offence(env, actor, activeSkill)
 				output.HitChance = output.ExplodeChance
 			end
 		end
-		output.AverageDamage = output.AverageHit * output.HitChance / 100
+		output.AverageDamage = output.AverageHit * output.HitChance / 100 * echoDamageMult
 		output.TotalDPS = output.AverageDamage * (globalOutput.HitSpeed or globalOutput.Speed) * output.DpsMultiplier * quantityMultiplier
 		if breakdown then
 			if output.CritEffect ~= 1 and not skillFlags.fakeHit then
@@ -4969,11 +4992,14 @@ function calcs.offence(env, actor, activeSkill)
 				t_insert(breakdown.AverageHit, s_format("+ %.1f x %.4f ^8(damage from crits)", totalCritAvg, output.CritChance / 100))
 				t_insert(breakdown.AverageHit, s_format("= %.1f", output.AverageHit))
 			end
-			if output.HitChance < 100 then
+			if output.HitChance < 100 or echoDamageMult ~= 1 then
 				breakdown.AverageDamage = { }
 				t_insert(breakdown.AverageDamage, s_format("%s:", pass.label))
 				t_insert(breakdown.AverageDamage, s_format("%.1f ^8(average hit)", output.AverageHit))
 				t_insert(breakdown.AverageDamage, s_format("x %.2f ^8(chance to hit)", output.HitChance / 100))
+				if echoDamageMult ~= 1 then
+					t_insert(breakdown.AverageDamage, s_format("x %.3f ^8(Echoes of ancestral spirits)", echoDamageMult))
+				end
 				t_insert(breakdown.AverageDamage, s_format("= %.1f", output.AverageDamage))
 			end
 		end
@@ -5378,7 +5404,7 @@ function calcs.offence(env, actor, activeSkill)
 		-- Hit-based leech (affected by 40k dmg cap & enemy leech resistance)
 		local hitAvgScaled = (output[res .. "LeechAmountAvg"] or 0) * amountMod * enemyLeechResMod
 		local hitInstantPerHit = hitAvgScaled * instantProp
-		local hitInstantRate = skillData.showAverage and 0 or (hitInstantPerHit * hitRate)
+		local hitInstantRate = skillData.showAverage and 0 or (hitInstantPerHit * hitRate * (output.AncestralSpiritDamageEffect or 1))
 		local hitOverTimeScaled = effectiveRaw * amountMod * enemyLeechResMod
 		local hitOverTimeAmount = hitOverTimeScaled * (1 - instantProp)
 		local hitOverTimeRate = duration > 0 and (hitOverTimeAmount / duration) * recoveryRateMod * m_min(activeInstances, 1) or 0
@@ -5454,12 +5480,12 @@ function calcs.offence(env, actor, activeSkill)
 				local rawSpeedMod = calcLib.mod(skillModList, skillCfg, res .. "LeechRate")
 				breakdown[res .. "LeechDuration"] = breakdown.leechDuration(res, rawSpeedMod)
 				breakdown[res .. "LeechAmount"] = breakdown.leechAmount(res, leechData, enemyLeechResistance, env.enemyLevel)
-				breakdown[res .. "Leech"] = breakdown.leechRate(res, hitRate, leechData)
+				breakdown[res .. "Leech"] = breakdown.leechRate(res, hitRate * (output.AncestralSpiritDamageEffect or 1), leechData)
 			end
 			if (output[res .. "OnHitRate"] or 0) > 0 then
 				breakdown[res .. "OnHitRate"] = {
 					s_format("%.1f ^8(gain per hit)", output[res .. "OnHit"] or 0),
-					s_format("x %.2f ^8(hits per second)", hitRate),
+					s_format("x %.2f ^8(hits per second)", hitRate * (1 + (output.AncestralSpiritEchoes or 0))),
 					s_format("= %.1f ^8per second", output[res .. "OnHitRate"]),
 				}
 			end
@@ -5802,6 +5828,12 @@ function calcs.offence(env, actor, activeSkill)
 					ailmentStacks = configStacks
 				end
 			end
+			-- The ailment of an Echo is weaker: it fills a free stack and never replaces that of a full hit
+			local echoStacks = 0
+			if globalOutput.AncestralSpiritDamageEffect and configStacks == 0 and not gasCloud and ailmentStacks < maxStacks then
+				echoStacks = m_min(ailmentStacks * globalOutput.AncestralSpiritDamageEffect, maxStacks) - ailmentStacks
+				ailmentStacks = ailmentStacks + echoStacks
+			end
 			if ailmentStacks <= 1 and not skillData.triggeredOnDeath then
 				skillModList:NewMod("Condition:Single" .. ailment, "FLAG", true, ailment:lower())
 			end
@@ -5829,6 +5861,9 @@ function calcs.offence(env, actor, activeSkill)
 					if output.DpsMultiplier ~= 1 then
 						t_insert(globalBreakdown[ailment .. "StackPotential"], s_format("* %g ^8(DPS multiplier for this skill)", output.DpsMultiplier))
 					end
+				end
+				if echoStacks > 0 then
+					t_insert(globalBreakdown[ailment .. "StackPotential"], s_format("+ %.2f ^8(Echoes of ancestral spirits, by their damage)", echoStacks))
 				end
 				t_insert(globalBreakdown[ailment .. "StackPotential"], s_format("/ %d ^8(max number of stacks)", maxStacks))
 				t_insert(globalBreakdown[ailment .. "StackPotential"], s_format("= %.2f", globalOutput[ailment .. "StackPotential"]))
@@ -6167,7 +6202,7 @@ function calcs.offence(env, actor, activeSkill)
 			if ailment == "Ignite" then
 				-- Each hit inflicts Flammability of this magnitude, and the chance to Ignite is the total Flammability
 				-- on the target, including stacks from other hits in the last 8 seconds
-				local hitRate = output.HitChance / 100 * (globalOutput.HitSpeed or globalOutput.Speed) * output.DpsMultiplier
+				local hitRate = output.HitChance / 100 * (globalOutput.HitSpeed or globalOutput.Speed) * output.DpsMultiplier * (globalOutput.AncestralSpiritDamageEffect or 1)
 				local averageFlammability = hitElementalAilmentChance * (1 - output.CritChance / 100) + critElementalAilmentChance * output.CritChance / 100
 				local otherFlammability = averageFlammability * m_max(hitRate * data.gameConstants.BaseFlammabilityDuration - 1, 0)
 				hitElementalAilmentChance = hitElementalAilmentChance + otherFlammability
@@ -6940,6 +6975,9 @@ function calcs.offence(env, actor, activeSkill)
 			output.ImpaleDPS = output.ImpaleDPS * (output.HitSpeed or output.Speed)
 			output.WithImpaleDPS = output.TotalDPS + output.ImpaleDPS
 		end
+		if output.AncestralSpiritDamageEffect then
+			output.ImpaleDPS = output.ImpaleDPS * output.AncestralSpiritDamageEffect
+		end
 		if quantityMultiplier > 1 then
 			output.ImpaleDPS = output.ImpaleDPS * quantityMultiplier
 		end
@@ -6969,6 +7007,9 @@ function calcs.offence(env, actor, activeSkill)
 		end
 		if output.DpsMultiplier ~= 1 then
 			t_insert(breakdown.ImpaleDPS, s_format("x %g ^8(dps multiplier for this skill)", output.DpsMultiplier))
+		end
+		if output.AncestralSpiritDamageEffect then
+			t_insert(breakdown.ImpaleDPS, s_format("x %.3f ^8(Echoes of ancestral spirits)", output.AncestralSpiritDamageEffect))
 		end
 		if quantityMultiplier > 1 then
 			t_insert(breakdown.ImpaleDPS, s_format("x %g ^8(quantity multiplier for this skill)", quantityMultiplier))
