@@ -597,7 +597,9 @@ function calcs.buildOutput(build, mode)
 			end
 			if activeSkill.minion and activeSkill.minion.activeSkillList then
 				for	_, activeSkill in ipairs(activeSkill.minion.activeSkillList) do
-					env.skillsUsed[activeSkill.activeEffect.grantedEffect.id] = true
+					for _, skillEffect in ipairs(activeSkill.effectList) do
+						env.skillsUsed[skillEffect.grantedEffect.id] = true
+					end
 				end
 			end
 		end

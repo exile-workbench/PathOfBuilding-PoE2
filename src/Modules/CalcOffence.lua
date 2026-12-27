@@ -4095,7 +4095,6 @@ function calcs.offence(env, actor, activeSkill)
 
 			-- An Ancestrally Boosted Strike summons spirits that Echo it, 2 of them at the base effect of the Boost
 			if activeSkill.skillTypes[SkillType.Strike] and not activeSkill.skillTypes[SkillType.HasUsageCondition] then
-				skillFlags.ancestralSpirits = true
 				local spirits = round(2 * skillModList:GetMultiplier("AncestralBoostEffect", cfg))
 				local spiritHits = m_min(env.configInput.ancestralSpiritHits or 0, spirits)
 				if spiritHits > 0 then

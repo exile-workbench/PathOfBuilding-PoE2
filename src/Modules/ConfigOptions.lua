@@ -149,7 +149,7 @@ local configSettings = {
 			modList:NewMod("Condition:WarcryMaxHit", "FLAG", true, "Config")
 		end
 	end },
-	{ var = "ancestralSpiritHits", type = "count", label = "Ancestral spirits that hit the target:", ifFlag = "ancestralSpirits", tooltip = "An Ancestrally Boosted Strike summons 2 ancestral spirits that Echo it, each for 50% less Damage.\nNot specified = 0: how many of them hit a single target is not confirmed in-game.\nMore spirits than the Boost summons are not counted." },
+	{ var = "ancestralSpiritHits", type = "count", label = "Ancestral spirits that hit the target:", ifSkill = { "Ancestral Call I", "SupportAncestralCallPlayer", "Ancestral Call II", "SupportAncestralCallPlayerTwo", "Ancestral Crescendo", "SupportCrescendoPlayerThree" }, tooltip = "An Ancestrally Boosted Strike summons 2 ancestral spirits that Echo it, each for 50% less Damage.\nNot specified = 0: how many of them hit a single target is not confirmed in-game.\nMore spirits than the Boost summons are not counted." },
 	{ var = "EVBypass", type = "check", label = "Disable Emperor's Vigilance Bypass", ifCond = "EVBypass", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:EVBypass", "FLAG", true, "Config")
 	end },
@@ -599,7 +599,7 @@ local configSettings = {
 	{ var = "squireLowMana", type = "check", label = "Is your Squire on Low ^x7070FFMana?", ifSkill = "Summon Squire", tooltip = "Your Squire has no ^x7070FFMana^7.\nThat he does not count as on Low ^x7070FFMana ^7then is likely, not confirmed in-game. Off by default.", apply = function(val, modList, enemyModList)
 		modList:NewMod("MinionModifier", "LIST", { type = "Squire", mod = modLib.createMod("Condition:LowMana", "FLAG", true, "Config") }, "Config")
 	end },
-	{ var = "squireSoulEater", type = "count", label = "# of Souls your Squire has eaten:", ifMinionFlag = "Condition:CanHaveSoulEater", tooltip = "Each Soul grants your Squire 1% increased Skill Speed, up to a base of 50 Souls.\nHe loses a Soul every 0.5 seconds if he has not eaten one in the past 4 seconds.\nNot specified = 0: how many he holds in a fight is not confirmed in-game.\nMonsters also take 2% less Damage per Soul. Whether your Squire does is not confirmed, so it is not counted.", apply = function(val, modList, enemyModList)
+	{ var = "squireSoulEater", type = "count", label = "# of Souls your Squire has eaten:", ifMinionFlag = "Condition:CanHaveSoulEater", tooltip = "Each Soul grants your Squire 1% increased Skill Speed, up to a base of 50 Souls.\nHe loses a Soul every 0.5 seconds if he has not eaten one in the past 4 seconds.\nNot specified = 0: how many he holds in a fight is not confirmed in-game.\nMonsters also take 2% less Damage per Soul. Whether your Squire does is not confirmed, so it is not counted.\nThis option is hidden while Summon Squire is not the main skill, and still counts for him in Full DPS.", apply = function(val, modList, enemyModList)
 		modList:NewMod("MinionModifier", "LIST", { type = "Squire", mod = modLib.createMod("Multiplier:SoulEaterStack", "BASE", val, "Config", { type = "Condition", var = "Combat" }) }, "Config")
 	end },
 	{ var = "squireNotDamagedRecently", type = "check", label = "Not damaged in the past 8 seconds:", ifSkill = "Summon Squire", tooltip = "Your Squire regenerates 20% of maximum ^xE05030Life ^7per second only after taking no Damage for 8 seconds.\nOff by default, as in a fight.", apply = function(val, modList, enemyModList)

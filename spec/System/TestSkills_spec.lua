@@ -3266,6 +3266,25 @@ describe("TestSkills", function()
 		assert.are.near((instances + (1 - instances) * 0.5) / instances, output.LifeLeechRateOverTime / rate, 1e-9)
 	end)
 
+	it("shows the option for ancestral spirits while the boosted Strike is not the main skill", function()
+		build.itemsTab:CreateDisplayItemFromRaw("New Item\nFanatic Greathammer\nQuality: 0")
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("Boneshatter 20/0  1\nAncestral Call II 1/0  1")
+		build.skillsTab:PasteSocketGroup("Earthquake 20/0  1")
+		build.skillsTab.socketGroupList[1].includeInFullDPS = true
+		build.skillsTab.socketGroupList[2].includeInFullDPS = true
+		build.mainSocketGroup = 2
+		local function fullDPSWith(spirits)
+			build.configTab.input.ancestralSpiritHits = spirits
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			return build.calcsTab.mainOutput.FullDPS
+		end
+		assert.is_true(fullDPSWith(2) > fullDPSWith(nil))
+		assert.is_truthy(build.configTab.varControls.ancestralSpiritHits.shown())
+	end)
+
 	it("Test chance to empower additional attacks contributes to average count", function()
 		build.itemsTab:CreateDisplayItemFromRaw([[
 			New Item

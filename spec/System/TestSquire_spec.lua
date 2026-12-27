@@ -186,6 +186,15 @@ describe("Squire", function()
 		assert.are.near(speed, refresh().minion.output.Speed, 0.0001)
 	end)
 
+	it("shows the option for ancestral spirits by a support in him, whatever the main skill is", function()
+		summonSquire({ ["Weapon 1"] = newItem("Bolting Quarterstaff") }, "Ice Strike 12/0  1\nAncestral Call II 1/0  1")
+		assert.is_truthy(build.configTab.varControls.ancestralSpiritHits.shown())
+		build.skillsTab:PasteSocketGroup("Spark 10/0  1")
+		build.mainSocketGroup = 2
+		assert.is_nil(refresh().minion)
+		assert.is_truthy(build.configTab.varControls.ancestralSpiritHits.shown())
+	end)
+
 	it("is on Low Life only by the option", function()
 		local env = summonSquire({ ["Gloves"] = newItem("Linen Wraps", "100% increased Damage while on Low Life") })
 		assert.are.equals(0, env.minion.modDB:Sum("INC", nil, "Damage"))
