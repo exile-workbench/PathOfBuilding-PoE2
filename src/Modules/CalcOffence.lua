@@ -589,6 +589,15 @@ local function calcEffectiveInstanceRoll(hitMin, hitMax, critMin, critMax, critC
 	return effectiveAmount, activeInstances, critActiveChance
 end
 
+--- The effects of an Echo are weaker: they count only in what the effects of full hits leave free
+---@param active number average number of active effects of full hits
+---@param limit number how many of them count at once
+---@param echoes number Echoes per hit
+---@return number active effects of Echoes, each at `data.misc.EchoDamageMultiplier` of a full one
+local function calcFreeEchoEffects(active, limit, echoes)
+	return m_min(active * echoes, m_max(limit - active, 0))
+end
+
 -- Leech helpers
 
 -- Determine base "% of `dmgType` leeched as `resource`" value
@@ -5828,15 +5837,14 @@ function calcs.offence(env, actor, activeSkill)
 					ailmentStacks = configStacks
 				end
 			end
-			-- The ailment of an Echo is weaker: it fills a free stack and never replaces that of a full hit
 			local echoStacks = 0
-			if globalOutput.AncestralSpiritDamageEffect and configStacks == 0 and not gasCloud and ailmentStacks < maxStacks then
-				echoStacks = m_min(ailmentStacks * globalOutput.AncestralSpiritDamageEffect, maxStacks) - ailmentStacks
-				ailmentStacks = ailmentStacks + echoStacks
+			if globalOutput.AncestralSpiritEchoes and configStacks == 0 and not gasCloud then
+				echoStacks = calcFreeEchoEffects(ailmentStacks, maxStacks, globalOutput.AncestralSpiritEchoes)
 			end
-			if ailmentStacks <= 1 and not skillData.triggeredOnDeath then
+			if ailmentStacks + echoStacks <= 1 and not skillData.triggeredOnDeath then
 				skillModList:NewMod("Condition:Single" .. ailment, "FLAG", true, ailment:lower())
 			end
+			ailmentStacks = ailmentStacks + echoStacks * data.misc.EchoDamageMultiplier
 
 			-- Ratio of ailments applied : max effective ailments
 			globalOutput[ailment .. "StackPotential"] = ailmentStacks / maxStacks
@@ -5863,7 +5871,7 @@ function calcs.offence(env, actor, activeSkill)
 					end
 				end
 				if echoStacks > 0 then
-					t_insert(globalBreakdown[ailment .. "StackPotential"], s_format("+ %.2f ^8(Echoes of ancestral spirits, by their damage)", echoStacks))
+					t_insert(globalBreakdown[ailment .. "StackPotential"], s_format("+ %.2f x %.2f ^8(free stacks filled by Echoes of ancestral spirits x their damage)", echoStacks, data.misc.EchoDamageMultiplier))
 				end
 				t_insert(globalBreakdown[ailment .. "StackPotential"], s_format("/ %d ^8(max number of stacks)", maxStacks))
 				t_insert(globalBreakdown[ailment .. "StackPotential"], s_format("= %.2f", globalOutput[ailment .. "StackPotential"]))

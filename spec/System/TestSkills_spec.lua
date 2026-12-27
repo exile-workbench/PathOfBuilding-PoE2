@@ -3219,6 +3219,33 @@ describe("TestSkills", function()
 		end
 	end)
 
+	it("fills the time without an ailment with those of Echoes at half the damage", function()
+		build.itemsTab:CreateDisplayItemFromRaw("New Item\nFanatic Greathammer\nQuality: 0\n12% chance to inflict Bleeding on Hit\nYour hits can't be Evaded")
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("Boneshatter 20/0  1\nAncestral Call II 1/0  1")
+		local function outputWith(spirits)
+			build.configTab.input.ancestralSpiritHits = spirits
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			return build.calcsTab.mainOutput
+		end
+
+		local without = outputWith(nil)
+		local bleed, stacks = without.BleedDPS, without.BleedStackPotential
+		assert.is_true(stacks > 0.5 and stacks < 1)
+		local output = outputWith(2)
+		-- The two spirits would bleed the target for longer than the rest of the time
+		assert.is_true(stacks * output.AncestralSpiritEchoes > 1 - stacks)
+		assert.are.near(stacks + (1 - stacks) * 0.5, output.BleedStackPotential, 1e-9)
+		assert.are.near(output.BleedStackPotential / stacks, output.BleedDPS / bleed, 1e-9)
+
+		-- Up all the time already: nothing is free
+		build.configTab.input.customMods = "100% chance to inflict Bleeding on Hit"
+		bleed = outputWith(nil).BleedDPS
+		assert.are.near(bleed, outputWith(2).BleedDPS, 1e-9)
+	end)
+
 	it("Test chance to empower additional attacks contributes to average count", function()
 		build.itemsTab:CreateDisplayItemFromRaw([[
 			New Item
