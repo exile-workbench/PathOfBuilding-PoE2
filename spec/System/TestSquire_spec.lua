@@ -171,6 +171,21 @@ describe("Squire", function()
 		assert.are.equals(24, env.player.modDB:Sum("BASE", { skillTypes = { [SkillType.Attack] = true } }, "ColdMin"))
 	end)
 
+	it("attacks 1% faster per Soul his gloves eat, up to 50, only by the option", function()
+		local env = summonSquire({ ["Weapon 1"] = newItem("Bolting Quarterstaff"), ["Gloves"] = newItem("Tethering Bands", "Eat a Soul when you Hit an enemy with an Open Weakness") })
+		assert.is_truthy(build.configTab.varControls.squireSoulEater.shown())
+		local speed = env.minion.output.Speed
+		assert.are.equals(0, env.minion.modDB:GetMultiplier("SoulEater"))
+		env = refresh({ squireSoulEater = 20 })
+		assert.are.near(1.2, env.minion.output.Speed / speed, 0.0001)
+		assert.are.equals(0, env.player.modDB:GetMultiplier("SoulEater"))
+		assert.are.equals(50, refresh({ squireSoulEater = 80 }).minion.modDB:GetMultiplier("SoulEater"))
+
+		-- Without the gloves the option gives nothing
+		build.itemsTab.itemSets[2]["Gloves"].selItemId = 0
+		assert.are.near(speed, refresh().minion.output.Speed, 0.0001)
+	end)
+
 	it("is on Low Life only by the option", function()
 		local env = summonSquire({ ["Gloves"] = newItem("Linen Wraps", "100% increased Damage while on Low Life") })
 		assert.are.equals(0, env.minion.modDB:Sum("INC", nil, "Damage"))

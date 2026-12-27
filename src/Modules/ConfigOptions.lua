@@ -599,6 +599,9 @@ local configSettings = {
 	{ var = "squireLowMana", type = "check", label = "Is your Squire on Low ^x7070FFMana?", ifSkill = "Summon Squire", tooltip = "Your Squire has no ^x7070FFMana^7.\nThat he does not count as on Low ^x7070FFMana ^7then is likely, not confirmed in-game. Off by default.", apply = function(val, modList, enemyModList)
 		modList:NewMod("MinionModifier", "LIST", { type = "Squire", mod = modLib.createMod("Condition:LowMana", "FLAG", true, "Config") }, "Config")
 	end },
+	{ var = "squireSoulEater", type = "count", label = "# of Souls your Squire has eaten:", ifMinionFlag = "Condition:CanHaveSoulEater", tooltip = "Each Soul grants your Squire 1% increased Skill Speed, up to a base of 50 Souls.\nHe loses a Soul every 0.5 seconds if he has not eaten one in the past 4 seconds.\nNot specified = 0: how many he holds in a fight is not confirmed in-game.\nMonsters also take 2% less Damage per Soul. Whether your Squire does is not confirmed, so it is not counted.", apply = function(val, modList, enemyModList)
+		modList:NewMod("MinionModifier", "LIST", { type = "Squire", mod = modLib.createMod("Multiplier:SoulEaterStack", "BASE", val, "Config", { type = "Condition", var = "Combat" }) }, "Config")
+	end },
 	{ var = "squireNotDamagedRecently", type = "check", label = "Not damaged in the past 8 seconds:", ifSkill = "Summon Squire", tooltip = "Your Squire regenerates 20% of maximum ^xE05030Life ^7per second only after taking no Damage for 8 seconds.\nOff by default, as in a fight.", apply = function(val, modList, enemyModList)
 		modList:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Condition:NotDamagedInPast8Seconds", "FLAG", true, "Config") }, "Config")
 	end },
