@@ -6986,9 +6986,6 @@ function calcs.offence(env, actor, activeSkill)
 			output.ImpaleDPS = output.ImpaleDPS * (output.HitSpeed or output.Speed)
 			output.WithImpaleDPS = output.TotalDPS + output.ImpaleDPS
 		end
-		if output.AncestralSpiritDamageEffect then
-			output.ImpaleDPS = output.ImpaleDPS * output.AncestralSpiritDamageEffect
-		end
 		if quantityMultiplier > 1 then
 			output.ImpaleDPS = output.ImpaleDPS * quantityMultiplier
 		end
@@ -7018,9 +7015,6 @@ function calcs.offence(env, actor, activeSkill)
 		end
 		if output.DpsMultiplier ~= 1 then
 			t_insert(breakdown.ImpaleDPS, s_format("x %g ^8(dps multiplier for this skill)", output.DpsMultiplier))
-		end
-		if output.AncestralSpiritDamageEffect then
-			t_insert(breakdown.ImpaleDPS, s_format("x %.3f ^8(Echoes of ancestral spirits)", output.AncestralSpiritDamageEffect))
 		end
 		if quantityMultiplier > 1 then
 			t_insert(breakdown.ImpaleDPS, s_format("x %g ^8(quantity multiplier for this skill)", quantityMultiplier))
