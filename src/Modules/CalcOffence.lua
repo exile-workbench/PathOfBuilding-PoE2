@@ -5416,7 +5416,9 @@ function calcs.offence(env, actor, activeSkill)
 		local hitInstantRate = skillData.showAverage and 0 or (hitInstantPerHit * hitRate * (output.AncestralSpiritDamageEffect or 1))
 		local hitOverTimeScaled = effectiveRaw * amountMod * enemyLeechResMod
 		local hitOverTimeAmount = hitOverTimeScaled * (1 - instantProp)
-		local hitOverTimeRate = duration > 0 and (hitOverTimeAmount / duration) * recoveryRateMod * m_min(activeInstances, 1) or 0
+		local echoUptime = calcFreeEchoEffects(activeInstances, 1, output.AncestralSpiritEchoes or 0)
+		local overTimeUptime = m_min(activeInstances, 1) + echoUptime * data.misc.EchoDamageMultiplier
+		local hitOverTimeRate = duration > 0 and (hitOverTimeAmount / duration) * recoveryRateMod * overTimeUptime or 0
 
 		output[res .. "LeechAmountInstant"] = hitInstantPerHit
 		output[res .. "LeechRateInstant"] = hitInstantRate
@@ -5434,6 +5436,8 @@ function calcs.offence(env, actor, activeSkill)
 				hitOverTimeAmount = hitOverTimeAmount,
 				hitInstantPerHit = hitInstantPerHit,
 				overTimeInstances = activeInstances,
+				overTimeUptime = overTimeUptime,
+				echoUptime = echoUptime,
 				isDualWield = isAttack and skillFlags.bothWeaponAttack,
 				combinesHits = skillData.combinesHitsWhenDualWielding,
 				doubleHits = skillData.doubleHitsWhenDualWielding,

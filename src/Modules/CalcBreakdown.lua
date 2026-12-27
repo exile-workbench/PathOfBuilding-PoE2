@@ -558,7 +558,8 @@ return function(modDB, output, actor)
 			t_insert(out, s_format("/ %.2fs ^8(leech duration)", duration))
 			breakdown.multiChain(out, {
 				{ "%.2f ^8(recovery rate modifier)", recoveryRateMod },
-				{ "%.2f ^8(%s)", m_min(activeInstances, 1), showAverage and "chance to apply leech on use" or s_format("uptime with %.2f active instances", activeInstances) },
+				{ "%.2f ^8(%s)", leechData.overTimeUptime, (showAverage and "chance to apply leech on use" or s_format("uptime with %.2f active instances", activeInstances))
+					.. (leechData.echoUptime > 0 and s_format(", with %.2f of the free time filled by Echoes at half the amount", leechData.echoUptime) or "") },
 				total = s_format("= %.1f ^8per second", overTimeRate),
 			})
 		end

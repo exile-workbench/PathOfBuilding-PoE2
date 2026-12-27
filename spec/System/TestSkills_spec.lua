@@ -3246,6 +3246,26 @@ describe("TestSkills", function()
 		assert.are.near(bleed, outputWith(2).BleedDPS, 1e-9)
 	end)
 
+	it("fills the time without Leech with that of Echoes at half the amount", function()
+		build.itemsTab:CreateDisplayItemFromRaw("New Item\nFanatic Greathammer\nQuality: 0\nLeech 10% of Physical Attack Damage as Life\nYour hits can't be Evaded")
+		build.itemsTab:AddDisplayItem()
+		build.skillsTab:PasteSocketGroup("Boneshatter 20/0  1\nAncestral Call II 1/0  1")
+		local function outputWith(spirits)
+			build.configTab.input.ancestralSpiritHits = spirits
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			return build.calcsTab.mainOutput
+		end
+
+		local without = outputWith(nil)
+		local rate, instances = without.LifeLeechRateOverTime, without.LifeLeechInstances
+		assert.is_true(rate > 0 and instances > 0.5 and instances < 1)
+		local output = outputWith(2)
+		assert.is_true(instances * output.AncestralSpiritEchoes > 1 - instances)
+		assert.are.near((instances + (1 - instances) * 0.5) / instances, output.LifeLeechRateOverTime / rate, 1e-9)
+	end)
+
 	it("Test chance to empower additional attacks contributes to average count", function()
 		build.itemsTab:CreateDisplayItemFromRaw([[
 			New Item
