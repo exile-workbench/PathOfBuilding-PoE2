@@ -428,6 +428,9 @@ Implicits: 0
 				return { }
 			end, { }
 		end
+		-- The table of the build outlives it
+		local addStatCompares = build.AddStatComparesToTooltip
+		finally(function() build.AddStatComparesToTooltip = addStatCompares end)
 		build.AddStatComparesToTooltip = function() end
 		local slotOnlyTooltips = main.slotOnlyTooltips
 		for _, case in ipairs({
@@ -1430,6 +1433,9 @@ Ruby]])
 					return { }
 				end, { }
 			end
+			-- The table of the build outlives it
+			local addStatCompares = build.AddStatComparesToTooltip
+			finally(function() build.AddStatComparesToTooltip = addStatCompares end)
 			build.AddStatComparesToTooltip = function() end
 
 			slot.tooltipFunc(slot.tooltip, "HOVER", 1, rune)
