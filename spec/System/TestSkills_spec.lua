@@ -2968,6 +2968,21 @@ describe("TestSkills", function()
 		assert.are.near(0.75, build.calcsTab.mainEnv.enemyDB:More(nil, "EnemyAilmentThreshold"), 1e-9)
 	end)
 
+	it("Charge Regulation increases Critical Hit chance with a Power Charge", function()
+		build.configTab.input.customMods = "+300 to Spirit"
+		build.configTab.input.usePowerCharges = true
+		build.configTab:BuildModList()
+		build.skillsTab:PasteSocketGroup("Charge Regulation 1/0  1")
+		runCallback("OnFrame")
+		local increased = 0
+		for _, row in ipairs(build.calcsTab.mainEnv.player.modDB:Tabulate("INC", nil, "CritChance")) do
+			if row.mod.source == "Skill:ChargeRegulationPlayer" then
+				increased = increased + row.value
+			end
+		end
+		assert.are.equals(20, increased)
+	end)
+
 	it("Holyflame Link scales attack damage with the caster's Life and only protects linked minions", function()
 		build.skillsTab:PasteSocketGroup("Skeletal Sniper 15/0  1")
 		local helm = new("Item"):Item("Rarity: UNIQUE\nThe Hallowed Monarch\nLavish Crown\nGrants Skill: Level 20 Holyflame Link")
