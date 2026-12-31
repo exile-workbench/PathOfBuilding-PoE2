@@ -2922,6 +2922,16 @@ describe("TestSkills", function()
 			assert.are.equals(0, sumFromSkill(playerDB, "INC", { flags = ModFlag.Spell }, "Speed", "WarBannerPlayer"))
 		end)
 
+		it("adds the increases of Banner and Aura Magnitudes up", function()
+			build.skillsTab:PasteSocketGroup("War Banner 20/0  1")
+			build.configTab.input.customMods = "Banner Skills have 24% increased Aura Magnitudes\nAura Skills have 64% increased Magnitudes\nBanners also grant +25% to all Elemental Resistances for affected targets"
+			setBannerPlanted(true)
+			local playerDB = build.calcsTab.mainEnv.player.modDB
+			-- 25 x 1.88, not 25 x 1.24 x 1.64
+			assert.are.equals(47, playerDB:Sum("BASE", nil, "ElementalResist"))
+			assert.are.equals(47, sumFromSkill(playerDB, "MORE", attackCfg, "Damage", "WarBannerPlayer"))
+		end)
+
 		it("War Banner reaches minions while planted", function()
 			build.skillsTab:PasteSocketGroup("Companion: Lightless Abomination 20/0  1")
 			build.skillsTab:PasteSocketGroup("War Banner 20/0  1")

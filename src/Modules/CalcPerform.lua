@@ -2679,8 +2679,8 @@ function calcs.perform(env, skipEHP)
 						end
 					end
 					if not activeSkill.skillData.auraCannotAffectSelf then
-						local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect", "BuffEffectOnSelf", "AuraEffectOnSelf", "AuraBuffEffect", "SkillAuraEffectOnSelf")
-						local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect", "BuffEffectOnSelf", "AuraEffectOnSelf", "AuraBuffEffect", "SkillAuraEffectOnSelf") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+						local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "BuffEffectOnSelf", "AuraEffectOnSelf", "AuraBuffEffect", "SkillAuraEffectOnSelf")
+						local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "BuffEffectOnSelf", "AuraEffectOnSelf", "AuraBuffEffect", "SkillAuraEffectOnSelf")
 						local mult = (1 + inc / 100) * more
 						if modDB:Flag(nil, "AlliesAurasCannotAffectSelf") or not allyBuffs["Aura"] or not allyBuffs["Aura"][buff.name] or allyBuffs["Aura"][buff.name].effectMult / 100 <= mult then
 							activeSkill.buffSkill = true
@@ -2690,28 +2690,28 @@ function calcs.perform(env, skipEHP)
 							end
 							modDB.conditions["AffectedBy"..buff.name:gsub(" ","")] = true
 							local srcList = new("ModList"):ModList()
-							srcList:ScaleAddList(buff.modList, mult)
-							srcList:ScaleAddList(extraAuraModList, mult)
+							srcList:ScaleAddList(buff.modList, mult, true)
+							srcList:ScaleAddList(extraAuraModList, mult, true)
 							mergeBuff(srcList, buffs, buff.name)
 						end
 					end
 					if not (modDB:Flag(nil, "SelfAurasCannotAffectAllies") or modDB:Flag(nil, "SelfAurasOnlyAffectYou") or modDB:Flag(nil, "SelfAuraSkillsCannotAffectAllies")) then
 						if env.minion and (not env.minion.hostile or modDB:Flag(nil, "AurasAffectEnemies")) and not env.minion.modDB:Flag(nil, "HiddenMonster") then
-							local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect") + env.minion.modDB:Sum("INC", skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf")
-							local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect") * env.minion.modDB:More(skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+							local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect") + env.minion.modDB:Sum("INC", skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf")
+							local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect") * env.minion.modDB:More(skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf")
 							local mult = (1 + inc / 100) * more
 							if not allyBuffs["Aura"] or  not allyBuffs["Aura"][buff.name] or allyBuffs["Aura"][buff.name].effectMult / 100 <= mult then
 								activeSkill.minionBuffSkill = true
 								env.minion.modDB.conditions["AffectedBy"..buff.name:gsub(" ","")] = true
 								env.minion.modDB.conditions["AffectedByAura"] = true
 								local srcList = new("ModList"):ModList()
-								srcList:ScaleAddList(buff.modList, mult)
-								srcList:ScaleAddList(extraAuraModList, mult)
+								srcList:ScaleAddList(buff.modList, mult, true)
+								srcList:ScaleAddList(extraAuraModList, mult, true)
 								mergeBuff(srcList, minionBuffs, buff.name)
 							end
 						end
-						local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect")
-						local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+						local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect")
+						local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect")
 						local mult = (1 + inc / 100) * more
 						local newModList = new("ModList"):ModList()
 						newModList:AddList(buff.modList)
@@ -2733,8 +2733,8 @@ function calcs.perform(env, skipEHP)
 						env.player.mainSkill.skillModList.conditions["AffectedByAura"] = true
 
 						local srcList = new("ModList"):ModList()
-						local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect", "AuraBuffEffect")
-						local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect", "AuraBuffEffect") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+						local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "AuraBuffEffect")
+						local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "AuraBuffEffect")
 						local lists = {extraAuraModList, buff.modList}
 						local scale = (1 + inc / 100) * more
 						scale = m_max(scale, 0)
@@ -3055,8 +3055,8 @@ function calcs.perform(env, skipEHP)
 							end
 							if not (activeSkill.minion.modDB:Flag(nil, "SelfAurasCannotAffectAllies") or activeSkill.minion.modDB:Flag(nil, "SelfAurasOnlyAffectYou") or activeSkill.minion.modDB:Flag(nil, "SelfAuraSkillsCannotAffectAllies")) then
 								if not modDB:Flag(nil, "AlliesAurasCannotAffectSelf") and not modDB.conditions["AffectedBy"..buff.name:gsub(" ","")] then
-									local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect", "BuffEffectOnPlayer", "AuraBuffEffect") + modDB:Sum("INC", skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf")
-									local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect", "AuraBuffEffect") * modDB:More(skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+									local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "BuffEffectOnPlayer", "AuraBuffEffect") + modDB:Sum("INC", skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf")
+									local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "AuraBuffEffect") * modDB:More(skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf")
 									local mult = (1 + inc / 100) * more
 									if not allyBuffs["Aura"] or not allyBuffs["Aura"][buff.name] or allyBuffs["Aura"][buff.name].effectMult / 100 <= mult then
 										activeMinionSkill.buffSkill = true
@@ -3066,29 +3066,29 @@ function calcs.perform(env, skipEHP)
 										end
 										modDB.conditions["AffectedBy"..buff.name:gsub(" ","")] = true
 										local srcList = new("ModList"):ModList()
-										srcList:ScaleAddList(buff.modList, mult)
-										srcList:ScaleAddList(extraAuraModList, mult)
+										srcList:ScaleAddList(buff.modList, mult, true)
+										srcList:ScaleAddList(extraAuraModList, mult, true)
 										setSpectreSource(srcList, buff.name, skillFlags, castingMinion)
 										mergeBuff(srcList, buffs, buff.name)
 									end
 								end
 								if env.minion and not env.minion.modDB:Flag(nil, "HiddenMonster") and not env.minion.modDB.conditions["AffectedBy"..buff.name:gsub(" ","")] and (env.minion ~= activeSkill.minion or not activeSkill.skillData.auraCannotAffectSelf)  then
-									local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect") + env.minion.modDB:Sum("INC", skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf")
-									local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect") * env.minion.modDB:More(skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+									local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect") + env.minion.modDB:Sum("INC", skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf")
+									local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect") * env.minion.modDB:More(skillCfg, "BuffEffectOnSelf", "AuraEffectOnSelf")
 									local mult = (1 + inc / 100) * more
 									if not allyBuffs["Aura"] or  not allyBuffs["Aura"][buff.name] or allyBuffs["Aura"][buff.name].effectMult / 100 <= mult then
 										activeMinionSkill.minionBuffSkill = true
 										env.minion.modDB.conditions["AffectedBy"..buff.name:gsub(" ","")] = true
 										env.minion.modDB.conditions["AffectedByAura"] = true
 										local srcList = new("ModList"):ModList()
-										srcList:ScaleAddList(buff.modList, mult)
-										srcList:ScaleAddList(extraAuraModList, mult)
+										srcList:ScaleAddList(buff.modList, mult, true)
+										srcList:ScaleAddList(extraAuraModList, mult, true)
 										setSpectreSource(srcList, buff.name, skillFlags, castingMinion)
 										mergeBuff(srcList, minionBuffs, buff.name)
 									end
 								end
-								local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect")
-								local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+								local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect")
+								local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect")
 								local mult = (1 + inc / 100) * more
 								local newModList = new("ModList"):ModList()
 								newModList:AddList(buff.modList)
@@ -3110,8 +3110,8 @@ function calcs.perform(env, skipEHP)
 									env.player.mainSkill.skillModList.conditions["AffectedByAura"] = true
 
 									local srcList = new("ModList"):ModList()
-									local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect", "AuraBuffEffect")
-									local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect", "AuraBuffEffect") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+									local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "AuraBuffEffect")
+									local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "AuraBuffEffect")
 									local lists = {extraAuraModList, buff.modList}
 									local scale = (1 + inc / 100) * more
 									scale = m_max(scale, 0)
