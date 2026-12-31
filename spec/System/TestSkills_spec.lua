@@ -2231,6 +2231,48 @@ describe("TestSkills", function()
 		assert.are.equals(21, granted("INC", "EnergyShieldRecharge"))
 	end)
 
+	it("rounds the magnitude of an aura for allies and totems", function()
+		build.configTab.input.customMods = "+300 to Spirit\nAura Skills have 63% increased Magnitudes"
+		build.configTab:BuildModList()
+		build.partyTab.enableExportBuffs = true
+		build.skillsTab:PasteSocketGroup("Dark Effigy 1/0  1")
+		build.skillsTab:PasteSocketGroup("skillId:PurityOfFirePlayer Purity of Fire 20/0  1")
+		build.mainSocketGroup = 1
+		runCallback("OnFrame")
+		-- 41 x 1.63 = 66.83
+		assert.are.equals(40 + 67, build.calcsTab.mainEnv.player.modDB:Sum("BASE", nil, "TotemFireResist"))
+		local aura = build.partyTab:exportBuffs("Aura")
+
+		newBuild()
+		build.partyTab:ParseBuffs(build.partyTab.actor.Aura, aura, "Aura", build.partyTab.controls.simpleAuras)
+		build.configTab.input.customMods = nil
+		build.buildFlag = true
+		runCallback("OnFrame")
+		local fromParty = 0
+		for _, row in ipairs(build.calcsTab.mainEnv.player.modDB:Tabulate("BASE", nil, "FireResist")) do
+			if row.mod.source:find("PurityOfFire") then
+				fromParty = fromParty + row.value
+			end
+		end
+		assert.are.equals(67, fromParty)
+	end)
+
+	it("adds the increases of an aura that weakens enemies up and rounds the result", function()
+		build.skillsTab:PasteSocketGroup("War Banner 20/0  1\nSubjugation 1/0  1")
+		build.configTab.input.bannerPlanted = true
+		local function exposure(aura, magnitude)
+			build.configTab.input.customMods = "+10000 to Armour\nBanner Skills have " .. aura .. "% increased Aura Magnitudes\nBanner Skills have " .. magnitude .. "% increased Magnitudes"
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			return build.calcsTab.mainEnv.enemyDB:Sum("BASE", nil, "FireExposure")
+		end
+		-- 2 x 1.3 = 2.6 for each 1000 Armour
+		assert.are.equals(30, exposure(10, 20))
+		-- 2 x 1.24 = 2.48, not 2 x 1.1 x 1.14 = 2.508
+		assert.are.equals(20, exposure(10, 14))
+	end)
+
 	it("reserves less Spirit for Enduring Legacy with the quality of the armour", function()
 		build.characterLevel = 90
 		build.characterLevelAutoMode = false

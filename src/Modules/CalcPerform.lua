@@ -2746,9 +2746,9 @@ function calcs.perform(env, skipEHP)
 									totemMod.name = "Totem"..totemMod.name
 									if scale ~= 1 then
 										if type(totemMod.value) == "number" then
-											totemMod.value = (m_floor(totemMod.value) == totemMod.value) and m_modf(round(totemMod.value * scale, 2)) or totemMod.value * scale
+											totemMod.value = (m_floor(totemMod.value) == totemMod.value) and roundSymmetric(totemMod.value * scale) or totemMod.value * scale
 										elseif type(totemMod.value) == "table" and totemMod.value.mod then
-											totemMod.value.mod.value = (m_floor(totemMod.value.mod.value) == totemMod.value.mod.value) and m_modf(round(totemMod.value.mod.value * scale, 2)) or totemMod.value.mod.value * scale
+											totemMod.value.mod.value = (m_floor(totemMod.value.mod.value) == totemMod.value.mod.value) and roundSymmetric(totemMod.value.mod.value * scale) or totemMod.value.mod.value * scale
 										end
 									end
 									srcList:AddMod(totemMod)
@@ -2782,8 +2782,8 @@ function calcs.perform(env, skipEHP)
 									t_insert(extraAuraModList, copyTable(value.mod, true))
 								end
 							end
-							local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect", "DebuffEffect")
-							local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect", "DebuffEffect") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+							local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "DebuffEffect")
+							local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "DebuffEffect")
 							local mult = (1 + inc / 100) * more
 							local newModList = new("ModList"):ModList()
 							newModList:AddList(extraAuraModList)
@@ -2830,8 +2830,8 @@ function calcs.perform(env, skipEHP)
 						end
 						mult = 0
 						if not modDB:Flag(nil, "SelfAurasOnlyAffectYou") then
-							local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect", "DebuffEffect")
-							local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect", "DebuffEffect") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+							local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "DebuffEffect")
+							local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "DebuffEffect")
 							mult = (1 + inc / 100) * more
 							local newModList = {}
 							for _, mod in ipairs(buff.modList) do
@@ -2857,8 +2857,8 @@ function calcs.perform(env, skipEHP)
 						local more = skillModList:More(skillCfg, "DebuffEffect") * skillMagnitudeMult * specificDebuffMult
 						mult = (1 + inc / 100) * more
 					end
-					srcList:ScaleAddList(buff.modList, mult * stackCount)
-					srcList:ScaleAddList(extraAuraModList, mult * stackCount)
+					srcList:ScaleAddList(buff.modList, mult * stackCount, buff.type == "AuraDebuff")
+					srcList:ScaleAddList(extraAuraModList, mult * stackCount, buff.type == "AuraDebuff")
 					if activeSkill.skillData.stackCount or buff.stackVar then
 						srcList:NewMod("Multiplier:"..buff.name.."Stack", "BASE", stackCount, buff.name)
 					end
@@ -3123,9 +3123,9 @@ function calcs.perform(env, skipEHP)
 												totemMod.name = "Totem"..totemMod.name
 												if scale ~= 1 then
 													if type(totemMod.value) == "number" then
-														totemMod.value = (m_floor(totemMod.value) == totemMod.value) and m_modf(round(totemMod.value * scale, 2)) or totemMod.value * scale
+														totemMod.value = (m_floor(totemMod.value) == totemMod.value) and roundSymmetric(totemMod.value * scale) or totemMod.value * scale
 													elseif type(totemMod.value) == "table" and totemMod.value.mod then
-														totemMod.value.mod.value = (m_floor(totemMod.value.mod.value) == totemMod.value.mod.value) and m_modf(round(totemMod.value.mod.value * scale, 2)) or totemMod.value.mod.value * scale
+														totemMod.value.mod.value = (m_floor(totemMod.value.mod.value) == totemMod.value.mod.value) and roundSymmetric(totemMod.value.mod.value * scale) or totemMod.value.mod.value * scale
 													end
 												end
 												srcList:AddMod(totemMod)
@@ -3184,8 +3184,8 @@ function calcs.perform(env, skipEHP)
 							if buff.type == "AuraDebuff" then
 								mult = 0
 								if not skillModList:Flag(nil, "SelfAurasOnlyAffectYou") then
-									local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "BuffEffect", "DebuffEffect")
-									local more = skillModList:More(skillCfg, "AuraEffect", "BuffEffect", "DebuffEffect") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+									local inc = skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "DebuffEffect")
+									local more = skillModList:More(skillCfg, "AuraEffect", "Magnitude", "BuffEffect", "DebuffEffect")
 									mult = (1 + inc / 100) * more
 									if not enemyDB.conditions["AffectedBy"..buff.name:gsub(" ","")] then
 										buffExports["Aura"][buff.name..(buffExports["Aura"][buff.name] and "_Debuff" or "")] = { effectMult = mult, modList = buff.modList }
@@ -3206,7 +3206,7 @@ function calcs.perform(env, skipEHP)
 								local more = skillModList:More(skillCfg, "DebuffEffect")
 								mult = (1 + inc / 100) * more
 							end
-							srcList:ScaleAddList(buff.modList, mult * stackCount)
+							srcList:ScaleAddList(buff.modList, mult * stackCount, buff.type == "AuraDebuff")
 							if activeMinionSkill.skillData.stackCount or buff.stackVar then
 								srcList:NewMod("Multiplier:"..buff.name.."Stack", "BASE", activeMinionSkill.skillData.stackCount, buff.name)
 							end
@@ -3245,14 +3245,14 @@ function calcs.perform(env, skipEHP)
 					modDB.conditions["AffectedByAura"] = true
 					modDB.conditions["AffectedBy"..auraNameCompressed] = true
 					local srcList = new("ModList"):ModList()
-					srcList:ScaleAddList(aura.modList, aura.effectMult / 100)
+					srcList:ScaleAddList(aura.modList, aura.effectMult / 100, true)
 					mergeBuff(srcList, buffs, auraName)
 				end
 				if env.minion and not env.minion.modDB:Flag(nil, "HiddenMonster") and not env.minion.modDB.conditions["AffectedBy"..auraNameCompressed] then
 					env.minion.modDB.conditions["AffectedByAura"] = true
 					env.minion.modDB.conditions["AffectedBy"..auraNameCompressed] = true
 					local srcList = new("ModList"):ModList()
-					srcList:ScaleAddList(aura.modList, aura.effectMult / 100)
+					srcList:ScaleAddList(aura.modList, aura.effectMult / 100, true)
 					mergeBuff(srcList, minionBuffs, auraName)
 				end
 			end
@@ -3265,14 +3265,14 @@ function calcs.perform(env, skipEHP)
 					modDB.conditions["AffectedBy"..auraName:sub(6):gsub(" ","")] = true
 					modDB.conditions["AffectedBy"..auraNameCompressed] = true
 					local srcList = new("ModList"):ModList()
-					srcList:ScaleAddList(aura.modList, aura.effectMult / 100)
+					srcList:ScaleAddList(aura.modList, aura.effectMult / 100, true)
 					mergeBuff(srcList, buffs, auraName)
 				end
 				if env.minion and not env.minion.modDB:Flag(nil, "HiddenMonster") and not env.minion.modDB.conditions["AffectedBy"..auraNameCompressed] then
 					env.minion.modDB.conditions["AffectedByAura"] = true
 					env.minion.modDB.conditions["AffectedBy"..auraNameCompressed] = true
 					local srcList = new("ModList"):ModList()
-					srcList:ScaleAddList(aura.modList, aura.effectMult / 100)
+					srcList:ScaleAddList(aura.modList, aura.effectMult / 100, true)
 					mergeBuff(srcList, minionBuffs, auraName)
 				end
 			end
@@ -3286,7 +3286,7 @@ function calcs.perform(env, skipEHP)
 					enemyDB.conditions["AffectedBy"..auraNameCompressed] = true
 					modDB.conditions["AffectedBy"..auraNameCompressed] = true
 					local srcList = new("ModList"):ModList()
-					srcList:ScaleAddList(aura.modList, aura.effectMult / 100)
+					srcList:ScaleAddList(aura.modList, aura.effectMult / 100, true)
 					mergeBuff(srcList, debuffs, auraName)
 				end
 			end
@@ -3298,7 +3298,7 @@ function calcs.perform(env, skipEHP)
 					enemyDB.conditions["AffectedBy"..auraNameCompressed] = true
 					modDB.conditions["AffectedBy"..auraNameCompressed] = true
 					local srcList = new("ModList"):ModList()
-					srcList:ScaleAddList(aura.modList, aura.effectMult / 100)
+					srcList:ScaleAddList(aura.modList, aura.effectMult / 100, true)
 					mergeBuff(srcList, debuffs, auraName)
 				end
 			end
