@@ -2951,6 +2951,23 @@ describe("TestSkills", function()
 		assert.True(build.calcsTab.mainEnv.enemyDB:Flag(nil, "Condition:HasExposure"))
 	end)
 
+	it("Overwhelming Presence lowers the Ailment and Stun Thresholds of enemies", function()
+		build.configTab.input.customMods = "+300 to Spirit"
+		build.configTab:BuildModList()
+		build.skillsTab:PasteSocketGroup("Overwhelming Presence 1/0  1")
+		runCallback("OnFrame")
+		local enemyDB = build.calcsTab.mainEnv.enemyDB
+		assert.are.near(0.85, enemyDB:More(nil, "EnemyAilmentThreshold"), 1e-9)
+		assert.are.near(0.85, enemyDB:More(nil, "EnemyStunThreshold"), 1e-9)
+
+		-- 15 x 1.64 = 24.6, not 15 x 1.24 x 1.4 = 26.04
+		build.configTab.input.customMods = "+300 to Spirit\n24% increased Aura Magnitudes\nAura Skills have 40% increased Magnitudes"
+		build.configTab:BuildModList()
+		build.buildFlag = true
+		runCallback("OnFrame")
+		assert.are.near(0.75, build.calcsTab.mainEnv.enemyDB:More(nil, "EnemyAilmentThreshold"), 1e-9)
+	end)
+
 	it("Holyflame Link scales attack damage with the caster's Life and only protects linked minions", function()
 		build.skillsTab:PasteSocketGroup("Skeletal Sniper 15/0  1")
 		local helm = new("Item"):Item("Rarity: UNIQUE\nThe Hallowed Monarch\nLavish Crown\nGrants Skill: Level 20 Holyflame Link")
