@@ -59,6 +59,12 @@ describe("Squire", function()
 		assert.are.near(env.minion.output.Life * 0.8, env.minion.output.StunThreshold, 0.001)
 	end)
 
+	it("has all of his Life as Ailment Threshold, the player half of it", function()
+		local env = summonSquire({ })
+		assert.are.equals(env.minion.output.Life, env.minion.output.AilmentThreshold)
+		assert.are.equals(env.player.output.Life * 0.5, env.player.output.AilmentThreshold)
+	end)
+
 	it("hits one target 9 times with a slow Whirling Assault, 8 times with a fast one", function()
 		local staff = newItem("Bolting Quarterstaff")
 		local output = summonSquire({ ["Weapon 1"] = staff }, "Whirling Assault 12/0  1").minion.output
