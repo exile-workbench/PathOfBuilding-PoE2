@@ -3039,6 +3039,17 @@ describe("TestSkills", function()
 			assert.are.equals(47, sumFromSkill(playerDB, "MORE", attackCfg, "Damage", "WarBannerPlayer"))
 		end)
 
+		it("multiplies the magnitude by the effect of Buffs on the one who has the aura", function()
+			build.skillsTab:PasteSocketGroup("Companion: Lightless Abomination 20/0  1")
+			build.skillsTab:PasteSocketGroup("War Banner 20/0  1")
+			build.mainSocketGroup = 1
+			build.configTab.input.customMods = "Aura Skills have 60% increased Magnitudes\n50% increased Effect of Buffs on you\nMinions have 50% increased Effect of Buffs on you"
+			setBannerPlanted(true)
+			-- 25 x 1.6 x 1.5, not 25 x 2.1
+			assert.are.equals(60, sumFromSkill(build.calcsTab.mainEnv.player.modDB, "MORE", attackCfg, "Damage", "WarBannerPlayer"))
+			assert.are.equals(60, sumFromSkill(build.calcsTab.mainEnv.minion.modDB, "MORE", attackCfg, "Damage", "WarBannerPlayer"))
+		end)
+
 		it("War Banner reaches minions while planted", function()
 			build.skillsTab:PasteSocketGroup("Companion: Lightless Abomination 20/0  1")
 			build.skillsTab:PasteSocketGroup("War Banner 20/0  1")
