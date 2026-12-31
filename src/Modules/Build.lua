@@ -511,6 +511,8 @@ function buildMode:Init(dbFileName, buildName, buildXML, convertBuild, importLin
 	self.latestTree = main.tree[latestTreeVersion]
 	data.setJewelRadiiGlobally(latestTreeVersion)
 	self.data = data
+	-- The tabs sync the loadouts while they are created: without this they read the sets of the previous build
+	self.treeTab, self.skillsTab, self.itemsTab, self.configTab = nil
 	self.importTab = new("ImportTab"):ImportTab(self)
 	self.notesTab = new("NotesTab"):NotesTab(self)
 	self.partyTab = new("PartyTab"):PartyTab(self)

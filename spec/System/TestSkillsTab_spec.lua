@@ -167,6 +167,10 @@ describe("TestSkillsTab", function()
 
 				assert.are.equals(0, #build.skillsTab.skillSetOrderList)
 				assert.is_nil(build.skillsTab.skillSets[lastSkill])
+
+				-- The next build reads nothing of this one
+				newBuild()
+				assert.is_nil(launch.promptMsg)
 			end)
 		end)
 

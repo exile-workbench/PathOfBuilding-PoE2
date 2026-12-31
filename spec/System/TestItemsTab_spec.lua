@@ -641,6 +641,10 @@ Ruby]])
 
 				assert.are.equals(0, #build.itemsTab.itemSetOrderList)
 				assert.is_nil(build.itemsTab.itemSets[lastConfig])
+
+				-- The next build reads nothing of this one
+				newBuild()
+				assert.is_nil(launch.promptMsg)
 			end)
 		end)
 	end)
