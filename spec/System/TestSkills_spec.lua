@@ -835,6 +835,17 @@ describe("TestSkills", function()
 		assert.are.equals(-42, build.calcsTab.mainEnv.enemyDB:Sum("BASE", nil, "ChaosResist"))
 	end)
 
+	it("adds the increases of Curse and Aura Magnitudes of Blasphemy up", function()
+		build.configTab.input.customMods = "35% increased Curse Magnitudes\nAura Skills have 64% increased Magnitudes"
+		build.configTab.input.enemyIsBoss = "None"
+		build.configTab:BuildModList()
+		build.skillsTab:PasteSocketGroup("Blasphemy 10/0  1\nElemental Weakness 12/0  1\n")
+		runCallback("OnFrame")
+
+		-- -27.6 x 1.99, not -27.6 x 1.35 x 1.64
+		assert.are.equals(-55, build.calcsTab.mainEnv.enemyDB:Sum("BASE", nil, "ElementalResist"))
+	end)
+
 	it("applies active skill reservation multiplier to linked buff spirit reservation", function()
 		local gems = "skillId:PurityOfFirePlayer Purity of Fire 20/0  1\nVitality II 1/0  1\n"
 		build.configTab.input.customMods = "+100 to Spirit"

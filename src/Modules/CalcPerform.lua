@@ -2878,9 +2878,9 @@ function calcs.perform(env, skipEHP)
 					}
 					local inc = skillModList:Sum("INC", skillCfg, "CurseEffect") + enemyDB:Sum("INC", nil, "CurseEffectOnSelf")
 					if activeSkill.skillTypes[SkillType.Aura] then
-						inc = inc + skillModList:Sum("INC", skillCfg, "AuraEffect")
+						inc = inc + skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude")
 					end
-					local more = skillModList:More(skillCfg, "CurseEffect") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+					local more = skillModList:More(skillCfg, "CurseEffect") * (activeSkill.skillTypes[SkillType.Aura] and skillModList:More(skillCfg, "Magnitude") or calcLib.mod(skillModList, skillCfg, "Magnitude"))
 					local moreMark = more
 					-- This is non-ideal, but the only More for enemy is the boss effect
 					if not curse.isMark then
@@ -3154,7 +3154,10 @@ function calcs.perform(env, skipEHP)
 								isMark = activeMinionSkill.skillTypes[SkillType.Mark],
 							}
 							local inc = skillModList:Sum("INC", skillCfg, "CurseEffect") + enemyDB:Sum("INC", nil, "CurseEffectOnSelf")
-							local more = skillModList:More(skillCfg, "CurseEffect") * calcLib.mod(skillModList, skillCfg, "Magnitude")
+							if activeMinionSkill.skillTypes[SkillType.Aura] then
+								inc = inc + skillModList:Sum("INC", skillCfg, "AuraEffect", "Magnitude")
+							end
+							local more = skillModList:More(skillCfg, "CurseEffect") * (activeMinionSkill.skillTypes[SkillType.Aura] and skillModList:More(skillCfg, "Magnitude") or calcLib.mod(skillModList, skillCfg, "Magnitude"))
 							if not curse.isMark then
 								more = more * enemyDB:More(nil, "CurseEffectOnSelf")
 							end
