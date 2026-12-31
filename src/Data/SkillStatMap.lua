@@ -594,7 +594,7 @@ return function(mod, flag, skill)
 	div = 60,
 },
 ["base_skill_buff_energy_shield_recharge_rate_+%_to_apply"] = {
-	mod("EnergyShieldRecharge", "INC", nil),
+	mod("EnergyShieldRecharge", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "Aura" }),
 },
 ["base_mana_cost_-%"] = {
 	mod("ManaCost", "INC", nil),

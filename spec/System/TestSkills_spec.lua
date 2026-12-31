@@ -2196,6 +2196,60 @@ describe("TestSkills", function()
 		end
 	end)
 
+	it("rounds the magnitude of an aura and gives it the quality of the item that grants it", function()
+		build.characterLevel = 90
+		build.characterLevelAutoMode = false
+		build.configTab.input.customMods = "+300 to all Attributes\nAura Skills have 63% increased Magnitudes"
+		build.configTab:BuildModList()
+		local sceptre = new("Item"):Item("Rarity: RARE\nTest\nStoic Sceptre\nQuality: 13\nImplicits: 1\nGrants Skill: Level 17 Discipline")
+		build.itemsTab:AddItem(sceptre, true)
+		build.itemsTab.slots["Weapon 1"]:SetSelItemId(sceptre.id)
+		build.buildFlag = true
+		runCallback("OnFrame")
+
+		local function granted(modType, modName)
+			for _, row in ipairs(build.calcsTab.mainEnv.player.modDB:Tabulate(modType, nil, modName)) do
+				if row.mod.source == "Skill:DisciplinePlayer" then
+					return row.value
+				end
+			end
+		end
+		-- 250 x 1.63 = 407.5
+		assert.are.equals(408, granted("BASE", "EnergyShieldTotal"))
+		-- 13 x 1.63 = 21.19
+		assert.are.equals(21, granted("INC", "EnergyShieldRecharge"))
+	end)
+
+	it("reserves less Spirit for Enduring Legacy with the quality of the armour", function()
+		build.characterLevel = 90
+		build.characterLevelAutoMode = false
+		build.configTab.input.customMods = "+300 to Spirit"
+		build.configTab:BuildModList()
+		local armour = new("Item"):Item("Rarity: RARE\nTest\nLamellar Mail\nQuality: 20\nImplicits: 1\nGrants Skill: Level 19 Enduring Legacy")
+		build.itemsTab:AddItem(armour, true)
+		build.itemsTab.slots["Body Armour"]:SetSelItemId(armour.id)
+		-- The quality of the Banners changes nothing: they reserve no Spirit of their own there
+		build.skillsTab:PasteSocketGroup("Slot: Body Armour\nWar Banner 19/20  1\nDefiance Banner 19/0  1\nDread Banner 19/0  1")
+		local banners = build.skillsTab.socketGroupList[1]
+		build.buildFlag = true
+		runCallback("OnFrame")
+		local legacy
+		for _, group in ipairs(build.skillsTab.socketGroupList) do
+			if group.gemList[1].nameSpec == "Enduring Legacy" then
+				legacy = group
+			end
+		end
+		for _, gem in ipairs(banners.gemList) do
+			table.insert(legacy.gemList, gem)
+		end
+		banners.enabled = false
+		build.skillsTab:ProcessSocketGroup(legacy)
+		build.buildFlag = true
+		runCallback("OnFrame")
+		-- 180 / 1.1
+		assert.are.equals(164, build.calcsTab.mainOutput.SpiritReserved)
+	end)
+
 	it("respects disabled equipment grants without suppressing the weapon attack", function()
 		local sword = new("Item"):Item("Rarity: Normal\nShortsword")
 		for _, case in ipairs({
