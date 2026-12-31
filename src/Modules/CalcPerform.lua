@@ -63,6 +63,12 @@ local function mergeBuff(src, destTable, destKey)
 	end
 end
 
+-- Curses and some debuffs of low level gems do not reach enemies of a high level; 0 is no limit
+local function isAboveEnemyLevelLimit(env, activeSkill, buff)
+	local limit = activeSkill.skillData.enemyLevelLimit or 0
+	return buff.activeSkillBuff and limit > 0 and env.enemyLevel > limit
+end
+
 local function canReceiveRemnantBuffs(minion)
 	return minion and not minion.hostile
 		and (not minion.modDB:Flag(nil, "HiddenMonster") or minion.modDB:Flag(nil, "CanReceiveRemnantBuffs"))
@@ -2526,6 +2532,8 @@ function calcs.perform(env, skipEHP)
 				-- Nothing!
 			elseif buff.enemyCond and not enemyDB:GetCondition(buff.enemyCond) then
 				-- Also nothing :/
+			elseif isAboveEnemyLevelLimit(env, activeSkill, buff) then
+				-- The enemy is too strong for it
 			elseif buff.type == "Buff" then
 				if env.mode_buffs and (not skillFlags.totem or buff.allowTotemBuff) then
 					local skillCfg = buff.activeSkillBuff and skillCfg
@@ -2994,7 +3002,9 @@ function calcs.perform(env, skipEHP)
 				local skillModList = activeMinionSkill.skillModList
 				local skillCfg = activeMinionSkill.skillCfg
 				for _, buff in ipairs(activeMinionSkill.buffList) do
-					if buff.type == "Buff" then
+					if isAboveEnemyLevelLimit(env, activeMinionSkill, buff) then
+						-- The enemy is too strong for it
+					elseif buff.type == "Buff" then
 						if env.mode_buffs and activeMinionSkill.skillData.enable then
 							local skillCfg = buff.activeSkillBuff and skillCfg
 							local modStore = buff.activeSkillBuff and skillModList or castingMinion.modDB

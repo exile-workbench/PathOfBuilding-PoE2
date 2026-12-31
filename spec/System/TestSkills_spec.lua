@@ -2938,6 +2938,53 @@ describe("TestSkills", function()
 		assert.are.equals(2, #restoredGroup.gemList)
 	end)
 
+	describe("Level limit of enemies", function()
+		local function fight(gems, enemyLevel)
+			newBuild()
+			build.characterLevelAutoMode = false
+			build.characterLevel = 90
+			build.configTab.input.customMods = "+300 to Spirit"
+			build.configTab.input.enemyLevel = enemyLevel
+			build.configTab:BuildModList()
+			build.skillsTab:PasteSocketGroup(gems)
+			runCallback("OnFrame")
+			return build.calcsTab.mainEnv
+		end
+
+		it("keeps the Exposure of Frost Bomb from enemies of a higher level", function()
+			local function exposure(gemLevel, enemyLevel)
+				return fight("Frost Bomb " .. gemLevel .. "/0  1", enemyLevel).enemyDB:Sum("BASE", nil, "ColdExposure")
+			end
+			assert.are.equals(30, exposure(10, 52))
+			assert.are.equals(0, exposure(10, 53))
+			assert.are.equals(30, exposure(18, 79))
+			-- The level of the enemy is not set
+			assert.are.equals(0, exposure(10))
+			assert.are.equals(30, exposure(18))
+		end)
+
+		it("keeps Curses from enemies of a higher level", function()
+			for _, gems in ipairs({ "Despair %d/0  1", "Blasphemy 20/0  1\nDespair %d/0  1" }) do
+				local function curse(gemLevel, enemyLevel)
+					return fight(gems:format(gemLevel), enemyLevel).enemyDB:Sum("BASE", nil, "ChaosResist")
+				end
+				local without = curse(10, 53)
+				assert.is_true(curse(10, 52) < without)
+				-- 0 from level 18 on: no limit
+				assert.is_true(curse(18, 80) < without)
+			end
+		end)
+
+		it("keeps the Drench of Thunderstorm from enemies of a higher level", function()
+			local function shock(gemLevel, enemyLevel)
+				return fight("Thunderstorm " .. gemLevel .. "/0  1", enemyLevel).modDB:More(nil, "EnemyShockChance")
+			end
+			assert.is_true(shock(10, 52) > 1)
+			assert.are.equals(1, shock(10, 53))
+			assert.is_true(shock(18, 80) > 1)
+		end)
+	end)
+
 	it("Test Subjugation exposure scales from player armour", function()
 		build.configTab.input.customMods = "+30000 to Armour"
 		build.configTab.input.bannerPlanted = true

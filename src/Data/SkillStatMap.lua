@@ -2028,6 +2028,15 @@ return function(mod, flag, skill)
 	mod("ColdExposure", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff" }),
 	mod("LightningExposure", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff" }),
 },
+["frost_bomb_exposure_does_not_apply_to_enemies_of_level_higher_than_X"] = {
+	skill("enemyLevelLimit", nil),
+},
+["skill_curses_cannot_apply_to_targets_above_level"] = {
+	skill("enemyLevelLimit", nil),
+},
+["thunderstorm_wet_debuff_cannot_apply_to_targets_above_level"] = {
+	skill("enemyLevelLimit", nil),
+},
 ["skill_base_oil_exposure_-_to_total_elemental_resistance"] = {
 	mod("FireExposure", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff" }),
 	mod("ColdExposure", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff" }),
