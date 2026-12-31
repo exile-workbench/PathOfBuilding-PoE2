@@ -5588,6 +5588,9 @@ local specialModList = {
 		mod("SelfPoisonEffect", "MORE", -100),
 	},
 	["the effect of chill on you is reversed"] = { flag("SelfChillEffectIsReversed") },
+	["1%% increased movement speed per (%d+) spirit, up to a maximum of (%d+)%%"] = function(num, _, limit) return { mod("SingleMovementSpeed", "BASE", 1, { type = "PerStat", stat = "Spirit", div = num, limit = tonumber(limit), limitTotal = true }) } end,
+	["increases movement speed by (%d+)%%, plus 1%% per (%d+) evasion rating, up to a maximum of (%d+)%%"] = function(num, _, div, limit) return { mod("SingleMovementSpeed", "BASE", 1, { type = "PerStat", stat = "Evasion", div = tonumber(div), base = num, limit = tonumber(limit), limitTotal = true }) } end,
+	["other modifiers to movement speed except for sprinting do not apply"] = { flag("HasSingleMovementSpeed") },
 	["your movement speed is (%d+)%% of its base value"] = function(num) return { mod("MovementSpeed", "OVERRIDE", num / 100) } end,
 	["action speed cannot be modified to below (%d+)%% base value"] = function(num) return { mod("MinimumActionSpeed", "MAX", num) } end,
 	["action speed cannot be slowed below base value if you've cast (.-) in the past (%d+) seconds"] = function (_, curse) return {

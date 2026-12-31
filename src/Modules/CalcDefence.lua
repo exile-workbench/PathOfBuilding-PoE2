@@ -1959,6 +1959,15 @@ function calcs.defence(env, actor)
 		modDB:NewMod("MovementSpeed", "INC", round((actor.parent.output.MovementSpeedMod - 1) * 100), "Player")
 	end
 	output.MovementSpeedMod = modDB:Override(nil, "MovementSpeed") or (modDB:Flag(nil, "MovementSpeedEqualHighestLinkedPlayers") and actor.partyMembers.output.MovementSpeedMod or (round((1 + modDB:Sum("BASE", nil, "MovementSpeed")) * calcLib.mod(modDB, nil, "MovementSpeed"), addsParentSpeed and 2 or 3)))
+	if modDB:Flag(nil, "HasSingleMovementSpeed") then
+		local inc = modDB:Sum("BASE", nil, "SingleMovementSpeed")
+		for _, row in ipairs(modDB:Tabulate("INC", nil, "MovementSpeed")) do
+			if isValueInArrayPred(row.mod, function(tag) return tag.type == "Condition" and tag.var == "Sprinting" end) then
+				inc = inc + row.value
+			end
+		end
+		output.MovementSpeedMod = 1 + inc / 100
+	end
 	if modDB:Flag(nil, "MovementSpeedCannotBeBelowBase") then
 		output.MovementSpeedMod = m_max(output.MovementSpeedMod, 1)
 	end

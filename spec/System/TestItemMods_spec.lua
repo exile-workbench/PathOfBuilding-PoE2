@@ -1175,6 +1175,26 @@ Has +1 to maximum Runic Ward per 2 player levels
 		end)
 	end)
 
+	it("lets nothing but Sprinting add to a Movement Speed that is the only one", function()
+		local only = "\nOther Modifiers to Movement Speed except for Sprinting do not apply"
+		local function speed(mods, sprinting)
+			build.configTab.input.customMods = mods .. "\n35% increased Movement Speed\n10% increased Movement Speed while Sprinting"
+			build.configTab.input.conditionSprinting = sprinting
+			build.configTab:BuildModList()
+			build.buildFlag = true
+			runCallback("OnFrame")
+			return build.calcsTab.mainOutput.MovementSpeedMod
+		end
+		local perSpirit = "1% increased Movement Speed per 15 Spirit, up to a maximum of 40%" .. only
+		assert.are.equals(1.13, speed("+200 to Spirit\n" .. perSpirit))
+		assert.are.equals(1.4, speed("+900 to Spirit\n" .. perSpirit))
+		assert.are.equals(1.73, speed("+200 to Spirit\n" .. perSpirit, true))
+		local perEvasion = "Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75%" .. only
+		local expected = 1.25 + math.floor((build.calcsTab.mainOutput.Evasion + 6000) / 600) / 100
+		assert.are.equals(expected, speed("+6000 to Evasion Rating\n" .. perEvasion))
+		assert.are.equals(1.75, speed("+60000 to Evasion Rating\n" .. perEvasion))
+	end)
+
 	it("counts a permanent possession by the Spirit Of The Boar", function()
 		build.configTab.input.customMods = "Possessed by Spirit Of The Boar"
 		build.configTab:BuildModList()
