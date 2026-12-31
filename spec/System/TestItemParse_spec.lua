@@ -27,6 +27,15 @@ describe("TestItemParse", function()
 		assert.are.equals(5, item.grantedSkills[1].level)
 	end)
 
+	it("grants a skill once, at the highest level, when two lines name it", function()
+		for _, lines in ipairs({ "Level 19 Purity of Fire\nGrants Skill: Purity of Fire", "Purity of Fire\nGrants Skill: Level 19 Purity of Fire" }) do
+			local item = new("Item"):Item(raw("Implicits: 1\nGrants Skill: " .. lines, "Rawhide Belt"))
+			assert.are.equals(1, #item.grantedSkills)
+			assert.are.equals("PurityOfFirePlayer", item.grantedSkills[1].skillId)
+			assert.are.equals(19, item.grantedSkills[1].level)
+		end
+	end)
+
 	it("parses per-pierce projectile mods worded with 'they have Pierced'", function()
 		local lines = {
 			{ "Projectiles deal 50% increased Damage with Hits for each time they have Pierced", "Damage" },

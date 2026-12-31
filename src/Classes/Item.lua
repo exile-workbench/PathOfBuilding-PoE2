@@ -3126,17 +3126,23 @@ function ItemClass:BuildModList()
 			local effect = displaySkills and data.skills[skill.skillId]
 			local display = effect and displaySkills["grants skill: " .. effect.name:lower()]
 			local skillId = skillVariants[skill.skillId] or display and display.gem and display.gem.grantedEffectId or skill.skillId
-			t_insert(self.grantedSkills, {
-				skillId = skillId,
-				legacySkillId = display and skillId ~= skill.skillId and skill.skillId or nil,
-				level = skill.level,
-				noSupports = skill.noSupports,
-				noReservation = self.base and self.base.grantedSkillsHaveNoReservation or nil,
-				source = self.modSource,
-				triggered = skill.triggered,
-				useDefaultCurseStats = skill.useDefaultCurseStats,
-				triggerChance = skill.triggerChance,
-			})
+			-- The modifier that grants a skill names no level, the implicit line an import adds for it does
+			local known = isValueInArrayPred(self.grantedSkills, function(granted) return granted.skillId == skillId end)
+			if known then
+				self.grantedSkills[known].level = m_max(self.grantedSkills[known].level, skill.level)
+			else
+				t_insert(self.grantedSkills, {
+					skillId = skillId,
+					legacySkillId = display and skillId ~= skill.skillId and skill.skillId or nil,
+					level = skill.level,
+					noSupports = skill.noSupports,
+					noReservation = self.base and self.base.grantedSkillsHaveNoReservation or nil,
+					source = self.modSource,
+					triggered = skill.triggered,
+					useDefaultCurseStats = skill.useDefaultCurseStats,
+					triggerChance = skill.triggerChance,
+				})
+			end
 		end
 	end
 	--Sekhema's Resolve
