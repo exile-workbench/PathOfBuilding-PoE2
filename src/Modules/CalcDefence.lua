@@ -1960,7 +1960,9 @@ function calcs.defence(env, actor)
 	end
 	output.MovementSpeedMod = modDB:Override(nil, "MovementSpeed") or (modDB:Flag(nil, "MovementSpeedEqualHighestLinkedPlayers") and actor.partyMembers.output.MovementSpeedMod or (round((1 + modDB:Sum("BASE", nil, "MovementSpeed")) * calcLib.mod(modDB, nil, "MovementSpeed"), addsParentSpeed and 2 or 3)))
 	if modDB:Flag(nil, "HasSingleMovementSpeed") then
-		local inc = modDB:Sum("BASE", nil, "SingleMovementSpeed")
+		-- The game counts neither when both are there
+		local both = modDB:HasMod("BASE", nil, "SingleMovementSpeedPerSpirit") and modDB:HasMod("BASE", nil, "SingleMovementSpeedPerEvasion")
+		local inc = both and 0 or modDB:Sum("BASE", nil, "SingleMovementSpeedPerSpirit", "SingleMovementSpeedPerEvasion")
 		for _, row in ipairs(modDB:Tabulate("INC", nil, "MovementSpeed")) do
 			if isValueInArrayPred(row.mod, function(tag) return tag.type == "Condition" and tag.var == "Sprinting" end) then
 				inc = inc + row.value

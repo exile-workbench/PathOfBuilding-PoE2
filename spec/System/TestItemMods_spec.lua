@@ -1193,6 +1193,9 @@ Has +1 to maximum Runic Ward per 2 player levels
 		local expected = 1.25 + math.floor((build.calcsTab.mainOutput.Evasion + 6000) / 600) / 100
 		assert.are.equals(expected, speed("+6000 to Evasion Rating\n" .. perEvasion))
 		assert.are.equals(1.75, speed("+60000 to Evasion Rating\n" .. perEvasion))
+		-- The game counts neither when both are there
+		assert.are.equals(1, speed("+200 to Spirit\n+60000 to Evasion Rating\n" .. perSpirit .. "\n" .. perEvasion))
+		assert.are.equals(1.6, speed("+200 to Spirit\n+60000 to Evasion Rating\n" .. perSpirit .. "\n" .. perEvasion, true))
 	end)
 
 	it("counts a permanent possession by the Spirit Of The Boar", function()
