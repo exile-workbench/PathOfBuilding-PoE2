@@ -1435,8 +1435,27 @@ describe("TestTriggers", function()
 		it("uses sources available in both weapon sets", function()
 			setupSets(true, true)
 			assert.are.equals("Cast on Critical's Trigger: Spark", build.calcsTab.mainEnv.player.mainSkill.infoMessage)
-
 			local metaGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
+			local cometSpeed = build.calcsTab.mainOutput.Speed
+
+			-- A trigger in the other set uses Spark with that set's wand, and the two rates stay apart
+			local wand = new("Item"):Item("Rarity: RARE\nTest\nWithered Wand\nImplicits: 0\n100% increased Cast Speed\n500% increased Critical Hit Chance")
+			build.itemsTab:AddItem(wand, true)
+			build.itemsTab.slots["Weapon 1 Swap"]:SetSelItemId(wand.id)
+			build.skillsTab:PasteSocketGroup("Cast on Critical 20/0  1\nFireball 20/0  1")
+			runCallback("OnFrame")
+			local otherGroup = build.skillsTab.socketGroupList[groupIndex("Cast on Critical, Fireball")]
+			otherGroup.set1, otherGroup.set2 = false, true
+			selectSkill(groupIndex("Cast on Critical, Fireball"), 2)
+			assert.are.equals(2, build.calcsTab.mainEnv.weaponSet)
+			assert.is_true(build.calcsTab.mainOutput.Speed > cometSpeed)
+			for _, skill in ipairs(build.calcsTab.mainEnv.player.activeSkillList) do
+				if skill.activeEffect.grantedEffect.id == "CometPlayer" then
+					assertNear(cometSpeed, GlobalCache.cachedData.MAIN[cacheSkillUUID(skill, build.calcsTab.mainEnv)].Speed)
+				end
+			end
+
+			selectSkill(isValueInArray(build.skillsTab.socketGroupList, metaGroup), 2)
 			metaGroup.set1, metaGroup.set2 = false, true
 			build.buildFlag = true
 			runCallback("OnFrame")
