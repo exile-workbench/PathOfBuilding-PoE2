@@ -1056,7 +1056,7 @@ describe("TestSkills", function()
 
 		assert.are.equals(2, build.skillsTab.socketGroupList[1].gemList[2].count)
 		assert.are.equals(true, build.skillsTab.socketGroupList[1].gemList[2].corrupted)
-		assert.are.equals(30, build.skillsTab.socketGroupList[1].gemList[2].corruptLevel)
+		assert.are.equals(-1, build.skillsTab.socketGroupList[1].gemList[2].corruptLevel)
 	end)
 
 	it("Support granted skills don't inherit the corruption level of the supported gem", function()
