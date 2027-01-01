@@ -923,11 +923,17 @@ local function defaultRadiusJewelFunc(node, out, data)
 	end
 end
 
-local function replaceWeaponSetActiveSkills(targetEnv, sourceEnv, sourceSet)
+local function replaceWeaponSetActiveSkills(targetEnv, sourceEnv, sourceSet, setEnvs, mainSet)
+	local skillsTab = targetEnv.build.skillsTab
 	local replacements = { }
 	for _, activeSkill in ipairs(sourceEnv.player.activeSkillList) do
 		local group = activeSkill.socketGroup
-		if group and targetEnv.build.skillsTab:GetSocketGroupWeaponSet(group, targetEnv.weaponSet) == sourceSet then
+		local groupSet = group and skillsTab:GetSocketGroupWeaponSet(group, targetEnv.weaponSet)
+		if groupSet and not setEnvs[groupSet] then
+			-- Contexts are only built for the sets used alongside the main skill
+			groupSet = skillsTab:GetSocketGroupWeaponSet(group, mainSet)
+		end
+		if group and groupSet == sourceSet then
 			if not replacements[group] then
 				replacements[group] = { }
 			end
@@ -2852,7 +2858,7 @@ function calcs.initEnv(build, mode, override, specEnv)
 				for _, targetEnv in pairs(setEnvs) do
 					for sourceSet, sourceEnv in pairs(setEnvs) do
 						if sourceEnv ~= targetEnv then
-							replaceWeaponSetActiveSkills(targetEnv, sourceEnv, sourceSet)
+							replaceWeaponSetActiveSkills(targetEnv, sourceEnv, sourceSet, setEnvs, env.weaponSet)
 						end
 					end
 				end

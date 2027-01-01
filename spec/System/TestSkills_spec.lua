@@ -1056,7 +1056,7 @@ describe("TestSkills", function()
 
 		assert.are.equals(2, build.skillsTab.socketGroupList[1].gemList[2].count)
 		assert.are.equals(true, build.skillsTab.socketGroupList[1].gemList[2].corrupted)
-		assert.are.equals(-1, build.skillsTab.socketGroupList[1].gemList[2].corruptLevel)
+		assert.are.equals(30, build.skillsTab.socketGroupList[1].gemList[2].corruptLevel)
 	end)
 
 	it("Support granted skills don't inherit the corruption level of the supported gem", function()
@@ -1945,6 +1945,46 @@ describe("TestSkills", function()
 		assert.are.equals(2, build.calcsTab.mainEnv.weaponSet)
 		assert.are.equals(2, curseGroup.usingSkillSet)
 		assert.True(build.calcsTab.mainOutput.AverageDamage > baseDamage)
+	end)
+
+	it("uses the Items-tab weapon set for an auxiliary skill the main skill's set excludes", function()
+		build.configTab.input.customMods = "Gain an additional Weapon Set"
+		build.configTab:BuildModList()
+		build.skillsTab:PasteSocketGroup("Spark 20/0  1")
+		build.skillsTab:PasteSocketGroup("Elemental Weakness 20/0  1")
+		build.skillsTab:PasteSocketGroup("Fireball 20/0  1")
+		local sparkGroup = build.skillsTab.socketGroupList[1]
+		local curseGroup = build.skillsTab.socketGroupList[2]
+		local fireballGroup = build.skillsTab.socketGroupList[3]
+		curseGroup.set1, curseGroup.set2, curseGroup.set3 = false, true, true
+		fireballGroup.set1, fireballGroup.set2, fireballGroup.set3 = true, false, false
+		fireballGroup.includeInFullDPS = true
+		build.mainSocketGroup = 1
+		local curseMagnitudeNode = build.spec.nodes[37991]
+
+		-- Main skill's set, Items-tab set, set the curse is used from
+		for _, case in ipairs({ { 1, 3, 3 }, { 1, 2, 2 }, { 1, 1, 2 }, { 3, 1, 3 } }) do
+			for set = 1, 3 do
+				sparkGroup["set" .. set] = set == case[1]
+			end
+			build.itemsTab.activeItemSet.weaponSet = case[2]
+			local average, fullDPS = { }, { }
+			for allocMode = 1, 3 do
+				curseMagnitudeNode.alloc = true
+				curseMagnitudeNode.allocMode = allocMode
+				build.spec.allocNodes[curseMagnitudeNode.id] = curseMagnitudeNode
+				recalculate()
+				average[allocMode] = build.calcsTab.mainOutput.AverageDamage
+				fullDPS[allocMode] = build.calcsTab.mainOutput.FullDPS
+			end
+			local name = table.concat(case, ", ")
+			for allocMode = 1, 3 do
+				if allocMode ~= case[3] then
+					assert.True(average[case[3]] > average[allocMode], name)
+					assert.True(fullDPS[case[3]] > fullDPS[allocMode], name .. ", Full DPS")
+				end
+			end
+		end
 	end)
 
 	it("gives a Both aura the magnitude of the weapon in the main skill's weapon set", function()
