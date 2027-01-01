@@ -2063,7 +2063,11 @@ describe("TestSkills", function()
 
 		assert.are.equals(2, build.calcsTab.mainEnv.weaponSet)
 		assert.are.equals(2, bannerGroup.usingSkillSet)
-		assert.True(build.calcsTab.mainOutput.SpiritReserved > 0)
+		assert.are.equals(30, build.calcsTab.mainOutput.SpiritReserved)
+
+		build.itemsTab.activeItemSet.weaponSet = 2
+		recalculate()
+		assert.are.equals(30, build.calcsTab.mainOutput.SpiritReserved)
 	end)
 
 	it("bounds environment setup work for cross-set Full DPS", function()
