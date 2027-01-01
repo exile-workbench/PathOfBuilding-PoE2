@@ -1435,6 +1435,13 @@ describe("TestTriggers", function()
 		it("uses sources available in both weapon sets", function()
 			setupSets(true, true)
 			assert.are.equals("Cast on Critical's Trigger: Spark", build.calcsTab.mainEnv.player.mainSkill.infoMessage)
+
+			local metaGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
+			metaGroup.set1, metaGroup.set2 = false, true
+			build.buildFlag = true
+			runCallback("OnFrame")
+			assert.are.equals(2, build.calcsTab.mainEnv.weaponSet)
+			assert.are.equals("Cast on Critical's Trigger: Spark", build.calcsTab.mainEnv.player.mainSkill.infoMessage)
 		end)
 
 		it("ignores sources only used in the other weapon set", function()

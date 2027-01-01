@@ -1924,7 +1924,7 @@ describe("TestSkills", function()
 		assert.are.equals(2, build.calcsTab.mainEnv.weaponSetEnvs[2].weaponSet)
 	end)
 
-	it("uses the Items-tab context for a Both auxiliary skill", function()
+	it("uses the main skill's weapon set for a Both auxiliary skill", function()
 		build.skillsTab:PasteSocketGroup("Spark 20/0  1")
 		build.skillsTab:PasteSocketGroup("Elemental Weakness 20/0  1")
 		local sparkGroup = build.skillsTab.socketGroupList[1]
@@ -1938,13 +1938,53 @@ describe("TestSkills", function()
 
 		local curseMagnitudeNode = build.spec.nodes[37991]
 		curseMagnitudeNode.alloc = true
-		curseMagnitudeNode.allocMode = 1
+		curseMagnitudeNode.allocMode = 2
 		build.spec.allocNodes[curseMagnitudeNode.id] = curseMagnitudeNode
 		recalculate()
 
 		assert.are.equals(2, build.calcsTab.mainEnv.weaponSet)
-		assert.are.equals(1, curseGroup.usingSkillSet)
+		assert.are.equals(2, curseGroup.usingSkillSet)
 		assert.True(build.calcsTab.mainOutput.AverageDamage > baseDamage)
+	end)
+
+	it("gives a Both aura the magnitude of the weapon in the main skill's weapon set", function()
+		local sceptre = new("Item"):Item("Rarity: RARE\nTest\nStoic Sceptre\nImplicits: 0\nAura Skills have 44% increased Magnitudes")
+		build.itemsTab:AddItem(sceptre, true)
+		build.itemsTab.slots["Weapon 1 Swap"]:SetSelItemId(sceptre.id)
+		build.configTab.input.customMods = "+300 to Spirit"
+		build.configTab:BuildModList()
+		build.skillsTab:PasteSocketGroup("Spark 20/0  1")
+		build.skillsTab:PasteSocketGroup("skillId:PurityOfFirePlayer Purity of Fire 20/0  1")
+		local sparkGroup = build.skillsTab.socketGroupList[1]
+		local auraGroup = build.skillsTab.socketGroupList[2]
+		build.skillsTab:PasteSocketGroup("Fireball 20/0  1")
+		assignWeaponSet(build.skillsTab.socketGroupList[3], 1)
+		build.itemsTab.activeItemSet.weaponSet = 1
+		build.mainSocketGroup = 1
+
+		-- 41 x 1.44 = 59.04
+		for _, case in ipairs({
+			{ main = 2, resist = 59 },
+			{ main = 1, resist = 41 },
+			{ resist = 41 },
+			{ main = 2, aura = 1, resist = 41 },
+			{ main = 1, aura = 2, resist = 59 },
+		}) do
+			assignWeaponSet(sparkGroup, case.main)
+			assignWeaponSet(auraGroup, case.aura)
+			recalculate()
+			local resist
+			for _, row in ipairs(build.calcsTab.mainEnv.player.modDB:Tabulate("BASE", nil, "FireResist")) do
+				if row.mod.source == "Skill:PurityOfFirePlayer" then
+					resist = row.value
+				end
+			end
+			local name = "main " .. tostring(case.main) .. ", aura " .. tostring(case.aura)
+			assert.are.equals(case.resist, resist, name)
+			for _, list in ipairs({ "displaySkillList", "displaySkillListCalcs" }) do
+				assert.are.equals(case.resist == 59, auraGroup[list][1].actor.itemList["Weapon 1"] ~= nil, name .. ", " .. list)
+			end
+		end
 	end)
 
 	it("only reserves resources for skills assigned to the main weapon set", function()
@@ -1968,7 +2008,7 @@ describe("TestSkills", function()
 		assert.True(build.calcsTab.mainOutput.SpiritReserved > 0)
 	end)
 
-	it("resolves Both reservations against the Items-tab weapon set", function()
+	it("reserves Both skills in the main skill's weapon set", function()
 		build.configTab.input.customMods = "+100 to Spirit"
 		build.configTab:BuildModList()
 		build.skillsTab:PasteSocketGroup("Spark 20/0  1")
@@ -1982,11 +2022,7 @@ describe("TestSkills", function()
 		recalculate()
 
 		assert.are.equals(2, build.calcsTab.mainEnv.weaponSet)
-		assert.are.equals(1, bannerGroup.usingSkillSet)
-		assert.are.equals(0, build.calcsTab.mainOutput.SpiritReserved)
-
-		build.itemsTab.activeItemSet.weaponSet = 2
-		recalculate()
+		assert.are.equals(2, bannerGroup.usingSkillSet)
 		assert.True(build.calcsTab.mainOutput.SpiritReserved > 0)
 	end)
 
@@ -2016,7 +2052,7 @@ describe("TestSkills", function()
 		assert.is_true(totalContextCount <= 4)
 	end)
 
-	it("evaluates Both Full DPS groups in the Items-tab weapon set", function()
+	it("evaluates Both Full DPS groups in the main skill's weapon set", function()
 		build.skillsTab:PasteSocketGroup("Spark 20/0  1")
 		build.skillsTab:PasteSocketGroup("Fireball 20/0  1")
 		local sparkGroup = build.skillsTab.socketGroupList[1]
@@ -2040,7 +2076,40 @@ describe("TestSkills", function()
 		local ok, err = pcall(calcs.calcFullDPS, build, "CALCULATOR", { }, { })
 		calcs.perform = perform
 		assert.is_true(ok, err)
-		assert.are.equals(1, evaluatedSet)
+		assert.are.equals(2, evaluatedSet)
+	end)
+
+	it("applies a Both curse from the weapon set of each Full DPS skill", function()
+		build.skillsTab:PasteSocketGroup("Spark 20/0  1")
+		build.skillsTab:PasteSocketGroup("Elemental Weakness 20/0  1")
+		build.skillsTab:PasteSocketGroup("Fireball 20/0  1")
+		local sparkGroup = build.skillsTab.socketGroupList[1]
+		local fireballGroup = build.skillsTab.socketGroupList[3]
+		assignWeaponSet(sparkGroup, 2)
+		assignWeaponSet(build.skillsTab.socketGroupList[2])
+		assignWeaponSet(fireballGroup, 1)
+		sparkGroup.includeInFullDPS = true
+		fireballGroup.includeInFullDPS = true
+		build.itemsTab.activeItemSet.weaponSet = 1
+		build.mainSocketGroup = 1
+
+		local curseMagnitudeNode = build.spec.nodes[37991]
+		local function skillDPS(allocMode)
+			curseMagnitudeNode.alloc = allocMode ~= nil
+			curseMagnitudeNode.allocMode = allocMode or 0
+			build.spec.allocNodes[curseMagnitudeNode.id] = allocMode and curseMagnitudeNode
+			recalculate()
+			local dps = { }
+			for _, skill in ipairs(build.calcsTab.mainOutput.SkillDPS) do
+				dps[skill.name] = skill.dps
+			end
+			return dps
+		end
+		local base, set1, set2 = skillDPS(), skillDPS(1), skillDPS(2)
+		assert.are.equals(base.Spark, set1.Spark)
+		assert.True(set1.Fireball > base.Fireball)
+		assert.True(set2.Spark > base.Spark)
+		assert.are.equals(base.Fireball, set2.Fireball)
 	end)
 
 	it("keeps auxiliary skills in their source context for cross-set Full DPS", function()

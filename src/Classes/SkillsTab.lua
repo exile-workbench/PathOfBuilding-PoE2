@@ -1442,8 +1442,9 @@ function SkillsTabClass:IsSocketGroupWeaponSetLocked(socketGroup)
 end
 
 -- The active weapon set if the group can be used in it, otherwise the first set it can be used in
-function SkillsTabClass:GetSocketGroupWeaponSet(socketGroup)
-	local activeSet = self.build.itemsTab.activeItemSet.weaponSet
+-- The active set defaults to the one selected on the Items tab
+function SkillsTabClass:GetSocketGroupWeaponSet(socketGroup, activeSet)
+	activeSet = activeSet or self.build.itemsTab.activeItemSet.weaponSet
 	if not socketGroup or socketGroup["set" .. activeSet] ~= false then
 		return activeSet
 	end

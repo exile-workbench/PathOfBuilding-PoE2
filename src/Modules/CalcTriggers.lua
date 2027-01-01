@@ -272,7 +272,7 @@ end
 local function isUseSource(env, skill, sourceCond, allowTriggered)
 	local flags = getSkillFlags(env, skill)
 	local usedByPlayer = not (skill.skillTypes[SkillType.OtherThingUsesSkill] or skill.skillTypes[SkillType.UsedByProxy] or flags.totem or flags.trap or flags.mine)
-	local weaponSet = skill.socketGroup and skill.socketGroup.usingSkillSet
+	local weaponSet = skill.socketGroup and env.build.skillsTab:GetSocketGroupWeaponSet(skill.socketGroup, env.weaponSet)
 	local inWeaponSet = not weaponSet or weaponSet == env.weaponSet
 	-- Skills whose calculation is waiting on this one can't trigger it, so triggers can't feed each other forever
 	local limited = env.limitedSkills and env.limitedSkills[cacheSkillUUID(skill, env)]

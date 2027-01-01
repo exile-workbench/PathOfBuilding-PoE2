@@ -259,9 +259,9 @@ local function surfacesEqual(refSurface, curSurface)
 	return refSurface.metaStr == curSurface.metaStr and modListsEqual(refSurface.mods, curSurface.mods)
 end
 
-local function getSocketGroupOverride(build, override, socketGroup)
+local function getSocketGroupOverride(build, override, socketGroup, activeSet)
 	local skillOverride = copyTable(override or { }, true)
-	skillOverride.weaponSet = socketGroup.usingSkillSet
+	skillOverride.weaponSet = build.skillsTab:GetSocketGroupWeaponSet(socketGroup, activeSet)
 	skillOverride.mainSocketGroup = isValueInArray(build.skillsTab.socketGroupList, socketGroup)
 	return skillOverride
 end
@@ -323,12 +323,12 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 		local activeSkill = sourceSkill
 		if activeSkill.socketGroup and activeSkill.socketGroup.includeInFullDPS then
 			local skillEnv = fullEnv
-			local groupSet = activeSkill.socketGroup.usingSkillSet
+			local groupSet = build.skillsTab:GetSocketGroupWeaponSet(activeSkill.socketGroup, initialWeaponSet)
 			local crossSetSkill = groupSet ~= initialWeaponSet
 			if groupSet ~= fullEnv.weaponSet then
 				skillEnv = fullEnv.weaponSetEnvs and fullEnv.weaponSetEnvs[groupSet]
 				if not skillEnv then
-					skillEnv = calcs.initEnv(build, mode, getSocketGroupOverride(build, override, activeSkill.socketGroup))
+					skillEnv = calcs.initEnv(build, mode, getSocketGroupOverride(build, override, activeSkill.socketGroup, initialWeaponSet))
 				end
 				skillEnv.triggerSourceCache = fullEnv.triggerSourceCache
 			end
@@ -417,10 +417,10 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
 					end
 				end
 				if nextSkill then
-					if (skillEnv ~= fullEnv and fullEnv.weaponSetEnvs) or nextSkill.socketGroup.usingSkillSet ~= fullEnv.weaponSet then
+					if (skillEnv ~= fullEnv and fullEnv.weaponSetEnvs) or build.skillsTab:GetSocketGroupWeaponSet(nextSkill.socketGroup, initialWeaponSet) ~= fullEnv.weaponSet then
 						-- Per-set databases cannot be reused across a set transition, and a pass on
 						-- the paired environment leaves its database dirty for the composed skill list.
-						fullEnv, cachedPlayerDB, cachedEnemyDB, cachedMinionDB = calcs.initEnv(build, mode, getSocketGroupOverride(build, override, nextSkill.socketGroup))
+						fullEnv, cachedPlayerDB, cachedEnemyDB, cachedMinionDB = calcs.initEnv(build, mode, getSocketGroupOverride(build, override, nextSkill.socketGroup, initialWeaponSet))
 					else
 						local accelerationTbl = {
 							nodeAlloc = true,
@@ -492,7 +492,7 @@ end
 -- Process active skill
 function calcs.buildActiveSkill(env, mode, skill, targetUUID, limitedProcessingFlags)
 	local socketGroup = skill.socketGroup
-	local skillOverride = socketGroup and getSocketGroupOverride(env.build, env.override, socketGroup) or env.override
+	local skillOverride = socketGroup and getSocketGroupOverride(env.build, env.override, socketGroup, env.weaponSet) or env.override
 	local fullEnv, _, _, _ = calcs.initEnv(env.build, mode, skillOverride)
 	fullEnv.buildBreakdown = false
 

@@ -927,7 +927,7 @@ local function replaceWeaponSetActiveSkills(targetEnv, sourceEnv, sourceSet)
 	local replacements = { }
 	for _, activeSkill in ipairs(sourceEnv.player.activeSkillList) do
 		local group = activeSkill.socketGroup
-		if group and group.usingSkillSet == sourceSet then
+		if group and targetEnv.build.skillsTab:GetSocketGroupWeaponSet(group, targetEnv.weaponSet) == sourceSet then
 			if not replacements[group] then
 				replacements[group] = { }
 			end
@@ -2418,8 +2418,11 @@ function calcs.initEnv(build, mode, override, specEnv)
 		---@type table<table, table>
 		local fromItemReplacements = {}
 		-- Process support gems adding them to applicable support lists
+		local selectedSocketGroup = build.skillsTab.socketGroupList[env.mode == "CALCS" and env.calcsInput.skill_number or build.mainSocketGroup]
+		local selectedWeaponSet = build.skillsTab:GetSocketGroupWeaponSet(selectedSocketGroup)
 		for index, group in ipairs(build.skillsTab.socketGroupList) do
-			group.usingSkillSet = build.skillsTab:GetSocketGroupWeaponSet(group)
+			-- Skills usable in the selected skill's weapon set use that set, as it is the one in hand
+			group.usingSkillSet = build.skillsTab:GetSocketGroupWeaponSet(group, selectedWeaponSet)
 			local sourceGem = group.gemList[1]
 			if sourceGem and sourceGem.fromItem and sourceGem.sourceLevel and sourceGem.gemData and group.usingSkillSet == env.weaponSet then
 				local level = getGrantedSkillLevel(sourceGem.gemData, sourceGem.sourceLevel, build.characterLevel, env.modDB)
@@ -2822,9 +2825,10 @@ function calcs.initEnv(build, mode, override, specEnv)
 			local weaponSetCount = build.itemsTab:GetWeaponSetCount(env.modDB)
 			for index, group in ipairs(build.skillsTab.socketGroupList) do
 				-- Bare default attacks have no auxiliary effects; evaluate their set when selected.
-				if group.enabled and group.usingSkillSet ~= env.weaponSet and group.usingSkillSet <= weaponSetCount and not otherSetMainGroups[group.usingSkillSet]
+				local groupSet = build.skillsTab:GetSocketGroupWeaponSet(group, env.weaponSet)
+				if group.enabled and groupSet ~= env.weaponSet and groupSet <= weaponSetCount and not otherSetMainGroups[groupSet]
 					and (group.source ~= "Default Attack" or #group.gemList > 1 or group.includeInFullDPS) then
-					otherSetMainGroups[group.usingSkillSet] = index
+					otherSetMainGroups[groupSet] = index
 				end
 			end
 			if next(otherSetMainGroups) then
