@@ -1234,8 +1234,8 @@ function calcs.initEnv(build, mode, override, specEnv)
 	local allocatedMasteryTypeCount = counts.allocatedMasteryTypeCount
 	local allocatedMasteryTypes = counts.allocatedMasteryTypes
 
-	-- Resolve the weapon set from the selected skill. Groups assigned to both sets
-	-- intentionally follow the set currently selected on the Items tab.
+	-- Resolve the weapon set from the selected skill. If it is assigned to several sets,
+	-- it intentionally follows the set currently selected on the Items tab.
 	if env.mode == "CALCS" then
 		env.mainSocketGroup = m_min(m_max(#build.skillsTab.socketGroupList, 1), override.mainSocketGroup or env.calcsInput.skill_number or 1)
 		if not override.mainSocketGroup then
